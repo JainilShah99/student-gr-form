@@ -1398,28 +1398,54 @@
       openModal(reviewModal);
     });
 
+    const CLOUD_API_URL = 'https://student-gr-api.jainilshah2101.workers.dev/api/students';
+
+    async function syncRecordToCloud(savedRecord) {
+      const response = await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(savedRecord)
+      });
+      if (!response.ok) {
+        throw new Error(`Cloud API error: ${response.status}`);
+      }
+      return response.json();
+    }
+
     const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
-    confirmSubmitBtn.addEventListener('click', () => {
+    confirmSubmitBtn.addEventListener('click', async () => {
       if (state.isSaving) return;
       state.isSaving = true;
       confirmSubmitBtn.disabled = true;
       confirmSubmitBtn.classList.add('is-loading');
 
-      setTimeout(() => {
+      try {
+        const record = collectFormData();
+        const savedRecord = persistRecord(record);
+        state.lastSubmittedRecord = savedRecord;
+
+        let cloudSaved = false;
         try {
-          const record = collectFormData();
-          const savedRecord = persistRecord(record);
-          state.lastSubmittedRecord = savedRecord;
-          closeModal(reviewModal);
-          showSuccessCelebration(savedRecord);
-        } catch (err) {
-          showToast('માહિતી સાચવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.', 'error');
-        } finally {
-          state.isSaving = false;
-          confirmSubmitBtn.disabled = false;
-          confirmSubmitBtn.classList.remove('is-loading');
+          await syncRecordToCloud(savedRecord);
+          cloudSaved = true;
+        } catch (cloudErr) {
+          console.error('Cloudflare D1 sync failed:', cloudErr);
         }
-      }, 280);
+
+        closeModal(reviewModal);
+        showSuccessCelebration(savedRecord);
+        if (cloudSaved) {
+          showToast('માહિતી ક્લાઉડ ડેટાબેઝ (Cloudflare D1) માં સાચવાઈ ગઈ છે.', 'success');
+        } else {
+          showToast('ફોન/બ્રાઉઝરમાં સાચવાયું છે, પરંતુ ક્લાઉડ ડેટાબેઝમાં મોકલી શકાયું નથી.', 'error');
+        }
+      } catch (err) {
+        showToast('માહિતી સાચવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.', 'error');
+      } finally {
+        state.isSaving = false;
+        confirmSubmitBtn.disabled = false;
+        confirmSubmitBtn.classList.remove('is-loading');
+      }
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
