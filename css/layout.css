@@ -7,6 +7,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -201,6 +205,7 @@ body {
 
 .form-section {
   position: relative;
+  z-index: 60;
   padding: clamp(20px, 4vw, 48px);
 }
 
@@ -208,9 +213,9 @@ body {
   display: none;
 }
 
-/* Container Query Field Grid */
+/* Field Grid */
 .section-body {
-  container-type: inline-size;
+  position: relative;
 }
 
 .form-grid {
