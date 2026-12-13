@@ -83,19 +83,51 @@
   }
 
   if (ayFieldGroup) {
-    const ayObserver = new MutationObserver(() => {
+    let wasInvalid = false;
+    const triggerShake = () => {
+      if (!ayTrigger) return;
+      ayTrigger.classList.remove('is-shaking');
+      void ayTrigger.offsetWidth;
+      ayTrigger.classList.add('is-shaking');
+    };
+
+    const ayClassObserver = new MutationObserver(() => {
       syncAyHero();
-      if (ayFieldGroup.classList.contains('is-invalid') && ayTrigger) {
-        ayTrigger.classList.remove('is-shaking');
-        void ayTrigger.offsetWidth;
-        ayTrigger.classList.add('is-shaking');
+      const isInvalid = ayFieldGroup.classList.contains('is-invalid');
+      if (isInvalid && !wasInvalid) {
+        triggerShake();
       }
+      wasInvalid = isInvalid;
     });
-    ayObserver.observe(ayFieldGroup, {
+    ayClassObserver.observe(ayFieldGroup, {
       attributes: true,
-      subtree: true,
-      attributeFilter: ['class', 'value']
+      attributeFilter: ['class']
     });
+
+    if (ayHidden) {
+      const ayValObserver = new MutationObserver(syncAyHero);
+      ayValObserver.observe(ayHidden, {
+        attributes: true,
+        attributeFilter: ['value']
+      });
+    }
+
+    if (ayTrigger) {
+      ayTrigger.addEventListener('animationend', () => {
+        ayTrigger.classList.remove('is-shaking');
+      });
+    }
+
+    // Re-shake if user clicks Next again while still invalid
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (ayFieldGroup.classList.contains('is-invalid')) {
+          triggerShake();
+        }
+      });
+    }
+
     syncAyHero();
   }
 
