@@ -177,6 +177,7 @@ body {
   display: grid;
   grid-template-columns: 280px minmax(0, 880px);
   justify-content: center;
+  align-content: start;
   align-items: start;
   gap: var(--sp-7);
 }
