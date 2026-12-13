@@ -1575,20 +1575,33 @@
 }
 
 .edit-mode-banner {
-  grid-column: 1 / -1;
-  width: 100%;
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2 * var(--sp-5));
+  max-width: 1152px;
+  margin: var(--sp-5) auto 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 18px;
-  margin-bottom: 0;
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.96));
   border: 1px solid rgba(217, 119, 6, 0.35);
   box-shadow: 0 8px 24px rgba(20, 29, 54, 0.05);
   color: var(--ink-900);
+}
+@media (max-width: 1023px) {
+  .edit-mode-banner {
+    width: calc(100% - 2 * var(--sp-4));
+  }
+}
+@media (max-width: 639px) {
+  .edit-mode-banner {
+    width: calc(100% - 2 * var(--sp-3));
+    margin-top: var(--sp-3);
+  }
 }
 .edit-mode-banner[hidden] {
   display: none !important;
