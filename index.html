@@ -32,6 +32,7 @@
           <h1 class="app-title">વિદ્યાર્થી માહિતી નોંધણી ફોર્મ <span class="title-en">Student GR Entry Form</span></h1>
         </div>
         <div class="header-actions">
+          <a href="records.html" class="btn-header-link" id="recordsNavLink">રજિસ્ટર જુઓ <span class="header-link-en">Records</span></a>
           <div class="progress-pill" aria-live="polite">
             <span class="progress-dot" aria-hidden="true"></span>
             <span class="progress-value" id="overallProgressText">0%</span>
@@ -123,6 +124,15 @@
         </ol>
       </nav>
 
+      <!-- Edit Mode Banner (shown only when ?edit=GR_NUMBER) -->
+      <div id="editModeBanner" class="edit-mode-banner" hidden>
+        <div class="edit-mode-info">
+          <span class="edit-mode-badge">સંપાદન મોડ · Edit Mode</span>
+          <span id="editModeLabel">GR નંબર: —</span>
+        </div>
+        <a href="records.html" class="btn-edit-cancel">રદ કરો (Cancel)</a>
+      </div>
+
       <!-- Registration Form Surface -->
       <form id="studentGrForm" class="form-card animate-in-3" novalidate>
         <!-- SECTION 1: Academic Year -->
@@ -184,9 +194,9 @@
           <div class="section-body">
             <div class="form-grid">
               <div class="field-group full-width">
-                <label class="field-label" for="grNumber">વિદ્યાર્થીનો જી.આર. નંબર</label>
-                <input type="text" id="grNumber" name="grNumber" class="form-input" placeholder="દા.ત. 1045" />
-                <div class="field-feedback"></div>
+                <label class="field-label required" for="grNumber">વિદ્યાર્થીનો જી.આર. નંબર <span class="required-pill">અનન્ય / Unique</span></label>
+                <input type="text" id="grNumber" name="grNumber" class="form-input" placeholder="દા.ત. 1045" required />
+                <div class="field-feedback" id="grNumberFeedback" aria-live="polite"></div>
               </div>
 
               <div class="field-group">
@@ -826,6 +836,7 @@
       </div>
 
       <div class="success-actions">
+        <a href="records.html" class="btn btn-primary" id="viewRecordsBtn">રજિસ્ટર જુઓ (All Records)</a>
         <button type="button" class="btn btn-emerald" id="newEntryBtn">નવી નોંધણી (New Entry)</button>
         <button type="button" class="btn btn-secondary" id="reviewSavedBtn">ફરી જુઓ (Review)</button>
         <button type="button" class="btn btn-secondary" id="downloadJsonBtn">JSON ડાઉનલોડ</button>

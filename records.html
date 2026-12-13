@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>વિદ્યાર્થી જી.આર. રજિસ્ટર — Student Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/records.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="ledger-canvas" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-marigold" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-indigo" aria-hidden="true"></div>
+
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <h1 class="app-title">વિદ્યાર્થી જી.આર. રજિસ્ટર <span class="title-en">Student Records Management</span></h1>
+        </div>
+        <div class="header-actions">
+          <span class="records-count-pill" id="totalCountPill">0 નોંધ</span>
+          <a href="index.html" class="btn btn-primary btn-sm-link">+ નવી નોંધણી <span class="header-link-en">New Entry</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main class="records-container">
+      <section class="records-card">
+        <div class="records-toolbar">
+          <div class="search-box-wrap">
+            <svg class="search-box-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="form-input search-box-input"
+              placeholder="GR નંબર, વિદ્યાર્થીનું નામ (ગુજરાતી / English) અથવા આધાર નંબરથી શોધો..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="toolbar-controls">
+            <select id="pageSizeSelect" class="form-select page-size-select" aria-label="Rows per page">
+              <option value="10">10 / પેજ</option>
+              <option value="20" selected>20 / પેજ</option>
+              <option value="50">50 / પેજ</option>
+            </select>
+            <button type="button" id="refreshBtn" class="btn btn-secondary">રિફ્રેશ</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="records-table" aria-label="વિદ્યાર્થીઓની યાદી">
+            <thead>
+              <tr>
+                <th>જી.આર. નં. (GR No.)</th>
+                <th>શૈક્ષણિક વર્ષ</th>
+                <th>વિદ્યાર્થીનું નામ (ગુજરાતી / English)</th>
+                <th>જન્મ તારીખ (DOB)</th>
+                <th>દાખલ ધોરણ / માધ્યમ</th>
+                <th>ઓળખ નંબર (IDs)</th>
+                <th class="col-actions">કાર્યવાહી (Actions)</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody">
+              <tr>
+                <td colspan="7" class="table-state-cell">માહિતી લોડ થઈ રહી છે...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <div class="pagination-info" id="paginationInfo">પેજ 1 / 1</div>
+          <div class="pagination-buttons">
+            <button type="button" id="prevPageBtn" class="btn btn-secondary" disabled>પાછળ (Prev)</button>
+            <button type="button" id="nextPageBtn" class="btn btn-secondary" disabled>આગળ (Next)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle" class="modal-title">રેકોર્ડ કાઢી નાખવો છે?</h3>
+        <button type="button" class="modal-close" id="closeDeleteModalBtn" aria-label="બંધ કરો">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="deleteConfirmText">શું તમે આ વિદ્યાર્થીનો રેકોર્ડ કાયમ માટે કાઢી નાખવા માંગો છો?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">રદ કરો</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">કાઢી નાખો (Delete)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/records.js"></script>
+</body>
+</html>

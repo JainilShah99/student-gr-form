@@ -1,0 +1,217 @@
+(() => {
+  'use strict';
+
+  const API_BASE = 'https://student-gr-api.jainilshah2101.workers.dev';
+
+  const state = {
+    q: '',
+    page: 1,
+    limit: 20,
+    totalPages: 1,
+    total: 0,
+    pendingDeleteGr: null
+  };
+
+  const tbody = document.getElementById('recordsTbody');
+  const searchInput = document.getElementById('searchInput');
+  const pageSizeSelect = document.getElementById('pageSizeSelect');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const totalCountPill = document.getElementById('totalCountPill');
+  const paginationInfo = document.getElementById('paginationInfo');
+  const prevPageBtn = document.getElementById('prevPageBtn');
+  const nextPageBtn = document.getElementById('nextPageBtn');
+
+  const deleteModal = document.getElementById('deleteModal');
+  const deleteConfirmText = document.getElementById('deleteConfirmText');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+  const closeDeleteModalBtn = document.getElementById('closeDeleteModalBtn');
+  const toastContainer = document.getElementById('toastContainer');
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(8px)';
+      toast.style.transition = 'all 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 3400);
+  }
+
+  function openDeleteModal(grNumber, studentName) {
+    state.pendingDeleteGr = grNumber;
+    deleteConfirmText.textContent = `શું તમે GR નંબર "${grNumber}" (${studentName || 'વિદ્યાર્થી'}) નો રેકોર્ડ કાયમ માટે કાઢી નાખવા માંગો છો?`;
+    deleteModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    state.pendingDeleteGr = null;
+    deleteModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function renderRows(students) {
+    if (!students.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">કોઈ વિદ્યાર્થી રેકોર્ડ મળ્યો નથી. (No records found)</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = students
+      .map((s) => {
+        const nameGuj = s.fullNameGuj || [s.firstNameGuj, s.fatherNameGuj, s.surnameGuj].filter(Boolean).join(' ') || '—';
+        const nameEng = s.fullNameEng || [s.firstNameEng, s.fatherNameEng, s.surnameEng].filter(Boolean).join(' ') || '';
+        const dob = s.dobNumericEng || s.dobNumericGuj || '—';
+        const std = s.admissionStdGuj || s.admissionStdEng || s.admissionStandard || '—';
+        const medium = s.mediumGuj || s.mediumEng || '';
+        const ids = [
+          s.aadhaarNumber ? `Aadhaar: ${s.aadhaarNumber}` : '',
+          s.penNumber ? `PEN: ${s.penNumber}` : '',
+          s.apaarId ? `APAAR: ${s.apaarId}` : ''
+        ]
+          .filter(Boolean)
+          .join(' · ') || '—';
+
+        const editHref = `index.html?edit=${encodeURIComponent(s.grNumber)}`;
+        const displayName = nameEng || nameGuj;
+
+        return `
+          <tr>
+            <td><span class="gr-badge">${escapeHtml(s.grNumber)}</span></td>
+            <td>${escapeHtml(s.academicYear || '—')}</td>
+            <td>
+              <div class="cell-primary">${escapeHtml(nameGuj)}</div>
+              ${nameEng ? `<div class="cell-sub">${escapeHtml(nameEng)}</div>` : ''}
+            </td>
+            <td>
+              <div class="cell-primary">${escapeHtml(dob)}</div>
+              ${s.dobWordsEng ? `<div class="cell-sub">${escapeHtml(s.dobWordsEng)}</div>` : ''}
+            </td>
+            <td>
+              <div class="cell-primary">${escapeHtml(std)}</div>
+              ${medium ? `<div class="cell-sub">${escapeHtml(medium)}</div>` : ''}
+            </td>
+            <td><div class="cell-sub">${escapeHtml(ids)}</div></td>
+            <td class="col-actions">
+              <div class="row-actions">
+                <a href="${editHref}" class="btn-row-edit">સુધારો (Edit)</a>
+                <button type="button" class="btn-row-delete" data-delete-gr="${escapeHtml(s.grNumber)}" data-delete-name="${escapeHtml(displayName)}">કાઢી નાખો</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadRecords() {
+    tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">માહિતી લોડ થઈ રહી છે...</td></tr>`;
+    try {
+      const params = new URLSearchParams({
+        q: state.q,
+        page: String(state.page),
+        limit: String(state.limit)
+      });
+      const res = await fetch(`${API_BASE}/api/students?${params.toString()}`);
+      if (!res.ok) throw new Error('ડેટા લોડ કરવામાં ભૂલ આવી.');
+      const data = await res.json();
+
+      state.total = data.total ?? 0;
+      state.totalPages = data.totalPages ?? 1;
+      state.page = data.page ?? 1;
+
+      totalCountPill.textContent = `${state.total} નોંધ`;
+      paginationInfo.textContent = `પેજ ${state.page} / ${state.totalPages} (કુલ ${state.total})`;
+      prevPageBtn.disabled = state.page <= 1;
+      nextPageBtn.disabled = state.page >= state.totalPages;
+
+      renderRows(data.students || []);
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">ડેટાબેઝ સાથે જોડાણ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</td></tr>`;
+      showToast(err.message || 'લોડ કરવામાં ભૂલ આવી.', 'error');
+    }
+  }
+
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.q = searchInput.value.trim();
+      state.page = 1;
+      loadRecords();
+    }, 300);
+  });
+
+  pageSizeSelect.addEventListener('change', () => {
+    state.limit = Number(pageSizeSelect.value) || 20;
+    state.page = 1;
+    loadRecords();
+  });
+
+  refreshBtn.addEventListener('click', loadRecords);
+
+  prevPageBtn.addEventListener('click', () => {
+    if (state.page > 1) {
+      state.page -= 1;
+      loadRecords();
+    }
+  });
+
+  nextPageBtn.addEventListener('click', () => {
+    if (state.page < state.totalPages) {
+      state.page += 1;
+      loadRecords();
+    }
+  });
+
+  tbody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-gr]');
+    if (!btn) return;
+    openDeleteModal(btn.dataset.deleteGr, btn.dataset.deleteName);
+  });
+
+  [cancelDeleteBtn, closeDeleteModalBtn].forEach((btn) => {
+    btn.addEventListener('click', closeDeleteModal);
+  });
+  deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeDeleteModal();
+  });
+
+  confirmDeleteBtn.addEventListener('click', async () => {
+    if (!state.pendingDeleteGr) return;
+    const gr = state.pendingDeleteGr;
+    confirmDeleteBtn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/students/${encodeURIComponent(gr)}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'રેકોર્ડ કાઢી શકાયો નથી.');
+      closeDeleteModal();
+      showToast(`GR નંબર ${gr} સફળતાપૂર્વક કાઢી નાખ્યો છે.`, 'success');
+      if (state.page > 1 && tbody.querySelectorAll('tr').length === 1) {
+        state.page -= 1;
+      }
+      await loadRecords();
+    } catch (err) {
+      showToast(err.message || 'કાઢી નાખવામાં ભૂલ આવી.', 'error');
+    } finally {
+      confirmDeleteBtn.disabled = false;
+    }
+  });
+
+  loadRecords();
+})();

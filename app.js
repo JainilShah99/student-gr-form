@@ -38,6 +38,8 @@
     'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટેમ્બર', 'ઓક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'
   ];
 
+  const API_BASE = 'https://student-gr-api.jainilshah2101.workers.dev';
+
   const state = {
     currentSection: 1,
     academicYears: [],
@@ -46,6 +48,7 @@
     manualFullNameEng: false,
     manualStdEng: { admission: false, leaving: false },
     isSaving: false,
+    editOriginalGr: null,
     confettiFrameId: null,
     lastSubmittedRecord: null,
     calendar: {
@@ -1378,11 +1381,73 @@
       showToast('ફોર્મ રીસેટ થઈ ગયું છે.', 'success');
     });
 
-    reviewBtn.addEventListener('click', () => {
+    function setGrFeedback(message) {
+      const grInput = document.getElementById('grNumber');
+      const feedback = document.getElementById('grNumberFeedback');
+      const group = grInput?.closest('.field-group');
+      if (!grInput || !group) return;
+      if (message) {
+        group.classList.add('is-invalid');
+        if (feedback) feedback.textContent = message;
+      } else {
+        group.classList.remove('is-invalid');
+        if (feedback) feedback.textContent = '';
+      }
+    }
+
+    async function validateGrNumber(checkRemote = true) {
+      const grInput = document.getElementById('grNumber');
+      const gr = grInput ? grInput.value.trim() : '';
+      if (!gr) {
+        setGrFeedback('કૃપા કરીને વિદ્યાર્થીનો જી.આર. નંબર દાખલ કરો (GR Number is required).');
+        return false;
+      }
+      if (checkRemote && gr !== state.editOriginalGr) {
+        try {
+          const res = await fetch(`${API_BASE}/api/students/check/${encodeURIComponent(gr)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.exists) {
+              setGrFeedback(
+                `GR Number ${gr} already exists for student ${data.studentName}. Please enter a different GR Number.`
+              );
+              return false;
+            }
+          }
+        } catch (err) {
+          console.warn('GR check skipped (offline?):', err);
+        }
+      }
+      setGrFeedback('');
+      return true;
+    }
+
+    const grInputEl = document.getElementById('grNumber');
+    if (grInputEl) {
+      grInputEl.addEventListener('blur', () => {
+        if (grInputEl.value.trim()) validateGrNumber(true);
+      });
+      grInputEl.addEventListener('input', () => {
+        if (grInputEl.closest('.field-group')?.classList.contains('is-invalid')) {
+          setGrFeedback('');
+        }
+      });
+    }
+
+    reviewBtn.addEventListener('click', async () => {
       if (!validateAcademicYear()) {
         goToSection(1);
         ayTrigger.focus();
         showToast('કૃપા કરીને શૈક્ષણિક વર્ષ પસંદ કરો.', 'error');
+        return;
+      }
+
+      const grOk = await validateGrNumber(true);
+      if (!grOk) {
+        goToSection(2);
+        grInputEl?.focus();
+        const msg = document.getElementById('grNumberFeedback')?.textContent || 'GR Number તપાસો.';
+        showToast(msg, 'error');
         return;
       }
 
@@ -1398,18 +1463,24 @@
       openModal(reviewModal);
     });
 
-    const CLOUD_API_URL = 'https://student-gr-api.jainilshah2101.workers.dev/api/students';
-
-    async function syncRecordToCloud(savedRecord) {
-      const response = await fetch(CLOUD_API_URL, {
-        method: 'POST',
+    async function saveRecordToCloud(record) {
+      const isEdit = Boolean(state.editOriginalGr);
+      const url = isEdit
+        ? `${API_BASE}/api/students/${encodeURIComponent(state.editOriginalGr)}`
+        : `${API_BASE}/api/students`;
+      const response = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(savedRecord)
+        body: JSON.stringify(record)
       });
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(`Cloud API error: ${response.status}`);
+        const err = new Error(data.error || `Cloud API error: ${response.status}`);
+        err.code = data.code;
+        err.status = response.status;
+        throw err;
       }
-      return response.json();
+      return data.student || record;
     }
 
     const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
@@ -1421,26 +1492,34 @@
 
       try {
         const record = collectFormData();
-        const savedRecord = persistRecord(record);
+        const cloudRecord = await saveRecordToCloud(record);
+        const savedRecord = persistRecord(cloudRecord);
         state.lastSubmittedRecord = savedRecord;
 
-        let cloudSaved = false;
-        try {
-          await syncRecordToCloud(savedRecord);
-          cloudSaved = true;
-        } catch (cloudErr) {
-          console.error('Cloudflare D1 sync failed:', cloudErr);
+        if (state.editOriginalGr) {
+          state.editOriginalGr = cloudRecord.grNumber;
+          const editLbl = document.getElementById('editModeLabel');
+          if (editLbl) editLbl.textContent = `GR નંબર: ${cloudRecord.grNumber}`;
         }
 
         closeModal(reviewModal);
         showSuccessCelebration(savedRecord);
-        if (cloudSaved) {
-          showToast('માહિતી ક્લાઉડ ડેટાબેઝ (Cloudflare D1) માં સાચવાઈ ગઈ છે.', 'success');
-        } else {
-          showToast('ફોન/બ્રાઉઝરમાં સાચવાયું છે, પરંતુ ક્લાઉડ ડેટાબેઝમાં મોકલી શકાયું નથી.', 'error');
-        }
+        showToast(
+          state.editOriginalGr
+            ? 'વિદ્યાર્થીની માહિતી સફળતાપૂર્વક અપડેટ થઈ ગઈ છે.'
+            : 'માહિતી ક્લાઉડ ડેટાબેઝ (Cloudflare D1) માં સાચવાઈ ગઈ છે.',
+          'success'
+        );
       } catch (err) {
-        showToast('માહિતી સાચવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.', 'error');
+        if (err.code === 'DUPLICATE_GR' || err.status === 409) {
+          closeModal(reviewModal);
+          goToSection(2);
+          setGrFeedback(err.message);
+          grInputEl?.focus();
+          showToast(err.message, 'error');
+        } else {
+          showToast(err.message || 'માહિતી સાચવવામાં ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.', 'error');
+        }
       } finally {
         state.isSaving = false;
         confirmSubmitBtn.disabled = false;
@@ -1469,6 +1548,12 @@
 
     document.getElementById('newEntryBtn').addEventListener('click', () => {
       closeSuccessCelebration();
+      state.editOriginalGr = null;
+      const banner = document.getElementById('editModeBanner');
+      if (banner) banner.hidden = true;
+      if (window.location.search.includes('edit=')) {
+        window.history.replaceState(null, '', 'index.html');
+      }
       resetFormToDefaults();
     });
   }
@@ -1497,6 +1582,84 @@
     });
   }
 
+  /* ---------------- Edit Mode Loader (?edit=GR_NUMBER) ---------------- */
+  function populateFormForEdit(student) {
+    state.editOriginalGr = student.grNumber;
+    const banner = document.getElementById('editModeBanner');
+    const label = document.getElementById('editModeLabel');
+    if (banner && label) {
+      label.textContent = `GR નંબર: ${student.grNumber}${student.fullNameGuj ? ' · ' + student.fullNameGuj : ''}`;
+      banner.hidden = false;
+    }
+
+    if (student.academicYear) {
+      selectAcademicYear(student.academicYear);
+    }
+
+    state.manualFullNameGuj = true;
+    state.manualFullNameEng = true;
+    state.manualStdEng.admission = Boolean(student.admissionStdEng);
+    state.manualStdEng.leaving = Boolean(student.leavingStdEng);
+
+    const fields = form.querySelectorAll('input[name], select[name]');
+    fields.forEach((field) => {
+      if (field.name === 'dobPickerDisplay' || field.name === 'academicYear') return;
+      if (Object.prototype.hasOwnProperty.call(student, field.name)) {
+        field.value = student[field.name] ?? '';
+      }
+    });
+
+    [
+      'admissionStdSelect',
+      'admissionVargSelect',
+      'leavingStdSelect',
+      'leavingVargSelect',
+      'leavingReasonGuj',
+      'leavingReasonEng'
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    if (student.admissionStdEng) {
+      const el = document.getElementById('admissionStdEng');
+      if (el) el.value = student.admissionStdEng;
+    }
+    if (student.leavingStdEng) {
+      const el = document.getElementById('leavingStdEng');
+      if (el) el.value = student.leavingStdEng;
+    }
+
+    if (student.dobDayEng && student.dobMonthEng && student.dobYearEng) {
+      const y = String(student.dobYearEng).padStart(4, '0');
+      const m = String(student.dobMonthEng).padStart(2, '0');
+      const d = String(student.dobDayEng).padStart(2, '0');
+      const picker = document.getElementById('dobPicker');
+      if (picker) picker.value = `${d}/${m}/${y}`;
+    }
+
+    updateSectionIndicators();
+    updateOverallProgress();
+  }
+
+  async function initEditModeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const editGr = params.get('edit');
+    if (!editGr) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/students/${encodeURIComponent(editGr)}`);
+      if (!res.ok) throw new Error('વિદ્યાર્થીનો રેકોર્ડ મળ્યો નથી.');
+      const data = await res.json();
+      if (data.student) {
+        populateFormForEdit(data.student);
+        showToast(`GR નંબર ${data.student.grNumber} સંપાદન માટે લોડ થયો છે.`, 'success');
+      }
+    } catch (err) {
+      showToast(err.message || 'રેકોર્ડ લોડ કરવામાં ભૂલ આવી.', 'error');
+    }
+  }
+
   /* ---------------- Bootstrap ---------------- */
   function init() {
     initAcademicYearDropdown();
@@ -1512,6 +1675,7 @@
     initModalsAndSubmission();
     updateSectionIndicators();
     updateOverallProgress();
+    initEditModeFromUrl();
   }
 
   init();
