@@ -76,8 +76,25 @@
           </div>
         </div>
 
-        <div id="recordsGrid" class="records-grid" aria-label="વિદ્યાર્થીઓની યાદી" aria-live="polite">
-          <div class="grid-state-card">માહિતી લોડ થઈ રહી છે...</div>
+        <div class="table-responsive">
+          <table class="records-table" aria-label="વિદ્યાર્થીઓની યાદી">
+            <thead>
+              <tr>
+                <th>જી.આર. નં. (GR No.)</th>
+                <th>શૈક્ષણિક વર્ષ</th>
+                <th>વિદ્યાર્થીનું નામ (ગુજરાતી / English)</th>
+                <th>જન્મ તારીખ (DOB)</th>
+                <th>દાખલ ધોરણ / માધ્યમ</th>
+                <th>ઓળખ નંબર (IDs)</th>
+                <th class="col-actions">કાર્યવાહી (Actions)</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody">
+              <tr>
+                <td colspan="7" class="table-state-cell">માહિતી લોડ થઈ રહી છે...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="pagination-bar" id="paginationBar">

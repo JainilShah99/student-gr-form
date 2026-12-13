@@ -145,16 +145,31 @@
   gap: 8px;
 }
 
+.btn-row-view,
 .btn-row-edit,
 .btn-row-delete {
-  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-  transition: background 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-row-view {
+  background: var(--ink-900, #1c2541);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(28, 37, 65, 0.16);
+}
+.btn-row-view:hover {
+  background: #2d3e75;
+  transform: translateY(-1px);
 }
 
 .btn-row-edit {
