@@ -1402,9 +1402,9 @@
         setGrFeedback('કૃપા કરીને વિદ્યાર્થીનો જી.આર. નંબર દાખલ કરો (GR Number is required).');
         return false;
       }
-      if (checkRemote && gr !== state.editOriginalGr) {
+      if (checkRemote && gr !== state.editOriginalGr && window.GRAuth?.getSession()) {
         try {
-          const res = await fetch(`${API_BASE}/api/students/check/${encodeURIComponent(gr)}`);
+          const res = await window.GRAuth.authFetch(`/api/students/check/${encodeURIComponent(gr)}`);
           if (res.ok) {
             const data = await res.json();
             if (data.exists) {
@@ -1465,10 +1465,10 @@
 
     async function saveRecordToCloud(record) {
       const isEdit = Boolean(state.editOriginalGr);
-      const url = isEdit
-        ? `${API_BASE}/api/students/${encodeURIComponent(state.editOriginalGr)}`
-        : `${API_BASE}/api/students`;
-      const response = await fetch(url, {
+      const path = isEdit
+        ? `/api/students/${encodeURIComponent(state.editOriginalGr)}`
+        : '/api/students';
+      const response = await window.GRAuth.authFetch(path, {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(record)
@@ -1486,6 +1486,10 @@
     const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
     confirmSubmitBtn.addEventListener('click', async () => {
       if (state.isSaving) return;
+
+      const authed = await ensureAuthenticated();
+      if (!authed) return;
+
       state.isSaving = true;
       confirmSubmitBtn.disabled = true;
       confirmSubmitBtn.classList.add('is-loading');
@@ -1582,6 +1586,105 @@
     });
   }
 
+  /* ---------------- Staff Authentication Modal & Header Control ---------------- */
+  let pendingAuthResolve = null;
+
+  function updateAuthStatusBtn() {
+    const btn = document.getElementById('authStatusBtn');
+    if (!btn) return;
+    const isSignedIn = Boolean(window.GRAuth?.getSession());
+    btn.textContent = isSignedIn ? '🔓 લૉગ આઉટ (Sign Out)' : '🔐 લૉગિન (Sign In)';
+  }
+
+  function ensureAuthenticated() {
+    if (window.GRAuth?.getSession()) {
+      return Promise.resolve(true);
+    }
+    const modal = document.getElementById('staffLoginModal');
+    const input = document.getElementById('staffPasscodeInput');
+    const feedback = document.getElementById('staffLoginFeedback');
+    if (!modal) return Promise.resolve(false);
+
+    if (feedback) feedback.textContent = '';
+    if (input) input.value = '';
+    openModal(modal);
+    setTimeout(() => input?.focus(), 60);
+
+    return new Promise((resolve) => {
+      pendingAuthResolve = resolve;
+    });
+  }
+
+  function initAuthControls() {
+    const modal = document.getElementById('staffLoginModal');
+    const loginForm = document.getElementById('staffLoginForm');
+    const input = document.getElementById('staffPasscodeInput');
+    const feedback = document.getElementById('staffLoginFeedback');
+    const submitBtn = document.getElementById('staffLoginSubmitBtn');
+    const authBtn = document.getElementById('authStatusBtn');
+    const bannerSaveBtn = document.getElementById('bannerSaveBtn');
+
+    updateAuthStatusBtn();
+
+    if (bannerSaveBtn) {
+      bannerSaveBtn.addEventListener('click', () => {
+        reviewBtn?.click();
+      });
+    }
+
+    if (authBtn) {
+      authBtn.addEventListener('click', async () => {
+        if (window.GRAuth?.getSession()) {
+          await window.GRAuth.logout();
+          updateAuthStatusBtn();
+          showToast('તમે સફળતાપૂર્વક લૉગ આઉટ થઈ ગયા છો.', 'success');
+        } else {
+          await ensureAuthenticated();
+        }
+      });
+    }
+
+    if (modal) {
+      modal.querySelectorAll('[data-close-modal="staffLoginModal"]').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (pendingAuthResolve) {
+            pendingAuthResolve(false);
+            pendingAuthResolve = null;
+          }
+        });
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const passcode = input?.value || '';
+        if (!passcode) {
+          if (feedback) feedback.textContent = 'કૃપા કરીને સ્ટાફ પાસકોડ દાખલ કરો.';
+          return;
+        }
+        if (submitBtn) submitBtn.disabled = true;
+        if (feedback) feedback.textContent = '';
+
+        const res = await window.GRAuth.login(passcode);
+        if (submitBtn) submitBtn.disabled = false;
+
+        if (!res.ok) {
+          if (feedback) feedback.textContent = res.error || 'અમાન્ય પાસકોડ.';
+          return;
+        }
+
+        updateAuthStatusBtn();
+        closeModal(modal);
+        showToast('સ્ટાફ પ્રમાણીકરણ સફળ થયું.', 'success');
+        if (pendingAuthResolve) {
+          pendingAuthResolve(true);
+          pendingAuthResolve = null;
+        }
+      });
+    }
+  }
+
   /* ---------------- Edit Mode Loader (?edit=GR_NUMBER) ---------------- */
   function populateFormForEdit(student) {
     state.editOriginalGr = student.grNumber;
@@ -1647,12 +1750,21 @@
     const editGr = params.get('edit');
     if (!editGr) return;
 
+    const authed = await ensureAuthenticated();
+    if (!authed) {
+      showToast('રેકોર્ડ સંપાદિત કરવા માટે સ્ટાફ લૉગિન જરૂરી છે.', 'error');
+      return;
+    }
+
     try {
-      const res = await fetch(`${API_BASE}/api/students/${encodeURIComponent(editGr)}`);
-      if (!res.ok) throw new Error('વિદ્યાર્થીનો રેકોર્ડ મળ્યો નથી.');
+      const res = await window.GRAuth.authFetch(`/api/students/${encodeURIComponent(editGr)}`);
+      if (!res.ok) throw new Error('વિદ્યાર્થીનો રેકોર્ડ મળ્યો નથી અથવા લૉગિન સમાપ્ત થયું છે.');
       const data = await res.json();
       if (data.student) {
         populateFormForEdit(data.student);
+        if (reviewBtn) {
+          reviewBtn.innerHTML = 'ચકાસો અને ફેરફાર સાચવો (Save Changes) <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
         showToast(`GR નંબર ${data.student.grNumber} સંપાદન માટે લોડ થયો છે.`, 'success');
       }
     } catch (err) {
@@ -1673,6 +1785,7 @@
     initRealTimeListeners();
     initNavigation();
     initModalsAndSubmission();
+    initAuthControls();
     updateSectionIndicators();
     updateOverallProgress();
     initEditModeFromUrl();

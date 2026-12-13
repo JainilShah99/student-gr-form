@@ -30,14 +30,29 @@
           <h1 class="app-title">વિદ્યાર્થી જી.આર. રજિસ્ટર <span class="title-en">Student Records Management</span></h1>
         </div>
         <div class="header-actions">
-          <span class="records-count-pill" id="totalCountPill">0 નોંધ</span>
+          <span class="records-count-pill" id="totalCountPill" hidden>0 નોંધ</span>
           <a href="index.html" class="btn btn-primary btn-sm-link">+ નવી નોંધણી <span class="header-link-en">New Entry</span></a>
+          <button type="button" id="logoutBtn" class="btn-header-link" hidden>🔓 લૉગ આઉટ <span class="header-link-en">Sign Out</span></button>
         </div>
       </div>
     </header>
 
     <main class="records-container">
-      <section class="records-card">
+      <!-- Staff Authentication Gate -->
+      <section class="records-card auth-gate-card" id="authGateCard" style="max-width:460px;margin:32px auto;padding:28px;">
+        <h2 style="margin:0 0 8px;font-family:var(--font-serif);font-size:1.3rem;">સ્ટાફ પ્રમાણીકરણ (Staff Sign In)</h2>
+        <p style="margin:0 0 18px;color:var(--ink-500);font-size:0.9rem;">વિદ્યાર્થીઓની માહિતી જોવા, સુધારવા અથવા કાઢી નાખવા માટે સ્ટાફ પાસકોડ દાખલ કરો.</p>
+        <form id="recordsLoginForm" novalidate>
+          <div class="field-group" style="margin-bottom:16px;">
+            <label class="field-label required" for="recordsPasscodeInput">સ્ટાફ પાસકોડ (Staff Passcode)</label>
+            <input type="password" id="recordsPasscodeInput" class="form-input" placeholder="પાસકોડ દાખલ કરો..." autocomplete="current-password" required />
+            <div class="field-feedback" id="recordsLoginFeedback" aria-live="polite"></div>
+          </div>
+          <button type="submit" id="recordsLoginBtn" class="btn btn-primary" style="width:100%;">સાઇન ઇન કરો (Sign In)</button>
+        </form>
+      </section>
+
+      <section class="records-card" id="recordsSection" hidden>
         <div class="records-toolbar">
           <div class="search-box-wrap">
             <svg class="search-box-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -112,6 +127,7 @@
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <script src="js/auth.js"></script>
   <script src="js/records.js"></script>
 </body>
 </html>

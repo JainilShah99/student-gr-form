@@ -32,6 +32,7 @@
           <h1 class="app-title">વિદ્યાર્થી માહિતી નોંધણી ફોર્મ <span class="title-en">Student GR Entry Form</span></h1>
         </div>
         <div class="header-actions">
+          <button type="button" class="btn-header-link" id="authStatusBtn" title="સ્ટાફ લૉગિન / લૉગ આઉટ">🔐 લૉગિન</button>
           <a href="records.html" class="btn-header-link" id="recordsNavLink">રજિસ્ટર જુઓ <span class="header-link-en">Records</span></a>
           <div class="progress-pill" aria-live="polite">
             <span class="progress-dot" aria-hidden="true"></span>
@@ -130,7 +131,10 @@
           <span class="edit-mode-badge">સંપાદન મોડ · Edit Mode</span>
           <span id="editModeLabel">GR નંબર: —</span>
         </div>
-        <a href="records.html" class="btn-edit-cancel">રદ કરો (Cancel)</a>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="bannerSaveBtn" style="padding:7px 14px;font-size:0.84rem;">ફેરફાર સાચવો (Save)</button>
+          <a href="records.html" class="btn-edit-cancel">રદ કરો (Cancel)</a>
+        </div>
       </div>
 
       <!-- Registration Form Surface -->
@@ -806,6 +810,30 @@
     </div>
   </div>
 
+  <!-- Staff Login Modal -->
+  <div class="modal-backdrop" id="staffLoginModal" role="dialog" aria-modal="true" aria-labelledby="staffLoginTitle" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="staffLoginTitle" class="modal-title">સ્ટાફ પ્રમાણીકરણ (Staff Sign In)</h3>
+        <button type="button" class="modal-close" data-close-modal="staffLoginModal" aria-label="બંધ કરો">&times;</button>
+      </div>
+      <form id="staffLoginForm" novalidate>
+        <div class="modal-body">
+          <p class="confirm-text" style="margin-bottom:12px;">ડેટાબેઝમાં માહિતી સાચવવા અથવા સુધારવા માટે સ્ટાફ પાસકોડ દાખલ કરો.</p>
+          <div class="field-group">
+            <label class="field-label required" for="staffPasscodeInput">સ્ટાફ પાસકોડ (Staff Passcode)</label>
+            <input type="password" id="staffPasscodeInput" class="form-input" placeholder="પાસકોડ દાખલ કરો..." autocomplete="current-password" required />
+            <div class="field-feedback" id="staffLoginFeedback" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="staffLoginModal">રદ કરો</button>
+          <button type="submit" class="btn btn-primary" id="staffLoginSubmitBtn">સાઇન ઇન (Sign In)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Success Celebration Overlay (Inspired by D:\school-claude) -->
   <div id="successOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="successHeadline">
     <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
@@ -871,6 +899,7 @@
   </div>
 
   <script src="dob-data.js"></script>
+  <script src="js/auth.js"></script>
   <script src="app.js"></script>
   <script src="js/ui-enhance.js" defer></script>
 </body>

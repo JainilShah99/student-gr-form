@@ -1,8 +1,6 @@
 (() => {
   'use strict';
 
-  const API_BASE = 'https://student-gr-api.jainilshah2101.workers.dev';
-
   const state = {
     q: '',
     page: 1,
@@ -11,6 +9,14 @@
     total: 0,
     pendingDeleteGr: null
   };
+
+  const authGateCard = document.getElementById('authGateCard');
+  const recordsSection = document.getElementById('recordsSection');
+  const recordsLoginForm = document.getElementById('recordsLoginForm');
+  const recordsPasscodeInput = document.getElementById('recordsPasscodeInput');
+  const recordsLoginFeedback = document.getElementById('recordsLoginFeedback');
+  const recordsLoginBtn = document.getElementById('recordsLoginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
 
   const tbody = document.getElementById('recordsTbody');
   const searchInput = document.getElementById('searchInput');
@@ -48,6 +54,23 @@
       toast.style.transition = 'all 0.25s ease';
       setTimeout(() => toast.remove(), 260);
     }, 3400);
+  }
+
+  function showLockedView() {
+    authGateCard.hidden = false;
+    recordsSection.hidden = true;
+    totalCountPill.hidden = true;
+    logoutBtn.hidden = true;
+    tbody.innerHTML = '';
+    recordsPasscodeInput.value = '';
+    recordsLoginFeedback.textContent = '';
+  }
+
+  function showUnlockedView() {
+    authGateCard.hidden = true;
+    recordsSection.hidden = false;
+    totalCountPill.hidden = false;
+    logoutBtn.hidden = false;
   }
 
   function openDeleteModal(grNumber, studentName) {
@@ -124,7 +147,12 @@
         page: String(state.page),
         limit: String(state.limit)
       });
-      const res = await fetch(`${API_BASE}/api/students?${params.toString()}`);
+      const res = await window.GRAuth.authFetch(`/api/students?${params.toString()}`);
+      if (res.status === 401) {
+        showLockedView();
+        showToast('સત્ર સમાપ્ત થયું છે. કૃપા કરીને ફરી સાઇન ઇન કરો.', 'error');
+        return;
+      }
       if (!res.ok) throw new Error('ડેટા લોડ કરવામાં ભૂલ આવી.');
       const data = await res.json();
 
@@ -143,6 +171,35 @@
       showToast(err.message || 'લોડ કરવામાં ભૂલ આવી.', 'error');
     }
   }
+
+  recordsLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const passcode = recordsPasscodeInput.value;
+    if (!passcode) {
+      recordsLoginFeedback.textContent = 'કૃપા કરીને સ્ટાફ પાસકોડ દાખલ કરો.';
+      return;
+    }
+    recordsLoginBtn.disabled = true;
+    recordsLoginFeedback.textContent = '';
+
+    const res = await window.GRAuth.login(passcode);
+    recordsLoginBtn.disabled = false;
+
+    if (!res.ok) {
+      recordsLoginFeedback.textContent = res.error || 'અમાન્ય પાસકોડ.';
+      return;
+    }
+
+    showUnlockedView();
+    showToast('સફળતાપૂર્વક સાઇન ઇન થયું.', 'success');
+    await loadRecords();
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await window.GRAuth.logout();
+    showLockedView();
+    showToast('તમે લૉગ આઉટ થઈ ગયા છો.', 'success');
+  });
 
   let searchTimer = null;
   searchInput.addEventListener('input', () => {
@@ -195,9 +252,15 @@
     confirmDeleteBtn.disabled = true;
 
     try {
-      const res = await fetch(`${API_BASE}/api/students/${encodeURIComponent(gr)}`, {
+      const res = await window.GRAuth.authFetch(`/api/students/${encodeURIComponent(gr)}`, {
         method: 'DELETE'
       });
+      if (res.status === 401) {
+        closeDeleteModal();
+        showLockedView();
+        showToast('સત્ર સમાપ્ત થયું છે. કૃપા કરીને ફરી સાઇન ઇન કરો.', 'error');
+        return;
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'રેકોર્ડ કાઢી શકાયો નથી.');
       closeDeleteModal();
@@ -213,5 +276,15 @@
     }
   });
 
-  loadRecords();
+  async function init() {
+    const valid = await window.GRAuth.verifySession();
+    if (valid) {
+      showUnlockedView();
+      await loadRecords();
+    } else {
+      showLockedView();
+    }
+  }
+
+  init();
 })();
