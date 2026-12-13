@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>વિદ્યાર્થી માહિતી નોંધણી ફોર્મ — Student GR Entry Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Glassmorphic Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <h1 class="app-title">વિદ્યાર્થી માહિતી નોંધણી ફોર્મ <span class="title-en">Student GR Entry Form</span></h1>
+        </div>
+        <div class="header-actions">
+          <div class="progress-pill" aria-live="polite">
+            <span class="progress-dot" aria-hidden="true"></span>
+            <span class="progress-value" id="overallProgressText">0%</span>
+          </div>
+          <button type="button" class="btn-icon-ghost" id="resetTriggerBtn" title="ફોર્મ રીસેટ કરો" aria-label="ફોર્મ રીસેટ કરો">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+        <div class="progress-fill" id="overallProgressFill"></div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-container">
+      <!-- Sleek Section Navigation -->
+      <nav class="stepper-nav" aria-label="ફોર્મ વિભાગો">
+        <ol class="stepper-list" id="stepperList">
+          <li class="stepper-item active" data-step="1">
+            <button type="button" class="stepper-btn" data-step="1" aria-current="step">
+              <span class="step-badge">1</span>
+              <span class="step-meta">
+                <span class="step-title">શૈક્ષણિક વર્ષ</span>
+                <span class="step-sub">Academic Year</span>
+              </span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="2">
+            <button type="button" class="stepper-btn" data-step="2">
+              <span class="step-badge">2</span>
+              <span class="step-meta">
+                <span class="step-title">મૂળભૂત માહિતી</span>
+                <span class="step-sub">Basic Details</span>
+              </span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="3">
+            <button type="button" class="stepper-btn" data-step="3">
+              <span class="step-badge">3</span>
+              <span class="step-meta">
+                <span class="step-title">જન્મ તારીખ</span>
+                <span class="step-sub">Date of Birth</span>
+              </span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="4">
+            <button type="button" class="stepper-btn" data-step="4">
+              <span class="step-badge">4</span>
+              <span class="step-meta">
+                <span class="step-title">શાળાની માહિતી</span>
+                <span class="step-sub">School Details</span>
+              </span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="5">
+            <button type="button" class="stepper-btn" data-step="5">
+              <span class="step-badge">5</span>
+              <span class="step-meta">
+                <span class="step-title">શાળા છોડવા અંગે</span>
+                <span class="step-sub">Leaving Details</span>
+              </span>
+            </button>
+          </li>
+          <li class="stepper-item" data-step="6">
+            <button type="button" class="stepper-btn" data-step="6">
+              <span class="step-badge">6</span>
+              <span class="step-meta">
+                <span class="step-title">ઓળખ અને પ્રમાણપત્ર</span>
+                <span class="step-sub">IDs &amp; Numbers</span>
+              </span>
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Registration Form Surface -->
+      <form id="studentGrForm" class="form-card" novalidate>
+        <!-- SECTION 1: Academic Year -->
+        <section class="form-section active" id="section-1" data-section="1" aria-labelledby="sec1-heading">
+          <div class="section-header">
+            <h2 id="sec1-heading" class="section-title">શૈક્ષણિક વર્ષ <span class="section-title-en">Academic Year</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="academic-year-wrap">
+              <div class="field-group full-width">
+                <label class="field-label required" for="academicYearSearch">શૈક્ષણિક વર્ષ (Academic Year)</label>
+                <div class="searchable-select" id="academicYearDropdown">
+                  <input type="hidden" id="academicYear" name="academicYear" required />
+                  <button type="button" class="select-trigger" id="academicYearTrigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="trigger-icon" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                      </svg>
+                    </span>
+                    <span class="trigger-text placeholder" id="academicYearSelectedText">શૈક્ષણિક વર્ષ પસંદ કરો</span>
+                    <span class="trigger-chevron" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                      </svg>
+                    </span>
+                  </button>
+                  <div class="select-panel" id="academicYearPanel" role="dialog" aria-label="શૈક્ષણિક વર્ષ શોધો">
+                    <div class="select-search-wrap">
+                      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
+                      <input type="text" id="academicYearSearch" class="select-search-input" placeholder="વર્ષ શોધો... (દા.ત. 2026)" autocomplete="off" />
+                    </div>
+                    <ul class="select-options" id="academicYearOptions" role="listbox" tabindex="-1"></ul>
+                  </div>
+                </div>
+                <div class="field-feedback" id="academicYearFeedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Basic Details -->
+        <section class="form-section" id="section-2" data-section="2" aria-labelledby="sec2-heading" hidden>
+          <div class="section-header">
+            <h2 id="sec2-heading" class="section-title">મૂળભૂત માહિતી <span class="section-title-en">Basic Details</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group full-width">
+                <label class="field-label" for="grNumber">વિદ્યાર્થીનો જી.આર. નંબર</label>
+                <input type="text" id="grNumber" name="grNumber" class="form-input" placeholder="દા.ત. 1045" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="firstNameGuj">વિદ્યાર્થીનું માત્ર નામ (ગુજરાતીમાં)</label>
+                <input type="text" id="firstNameGuj" name="firstNameGuj" class="form-input" placeholder="દા.ત. આરવ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="firstNameEng">વિદ્યાર્થીનું માત્ર નામ (અંગ્રેજીમાં)</label>
+                <input type="text" id="firstNameEng" name="firstNameEng" class="form-input" placeholder="e.g. AARAV" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="fatherNameGuj">પિતાનું નામ / પાલકનું નામ (ગુજરાતીમાં)</label>
+                <input type="text" id="fatherNameGuj" name="fatherNameGuj" class="form-input" placeholder="દા.ત. રમેશભાઈ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fatherNameEng">પિતાનું નામ / પાલકનું નામ (અંગ્રેજીમાં)</label>
+                <input type="text" id="fatherNameEng" name="fatherNameEng" class="form-input" placeholder="e.g. RAMESHBHAI" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="surnameGuj">અટક (ગુજરાતીમાં)</label>
+                <input type="text" id="surnameGuj" name="surnameGuj" class="form-input" placeholder="દા.ત. પટેલ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="surnameEng">અટક (અંગ્રેજીમાં)</label>
+                <input type="text" id="surnameEng" name="surnameEng" class="form-input" placeholder="e.g. PATEL" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="fullNameGuj">
+                  વિદ્યાર્થીનું પૂરું નામ (ગુજરાતીમાં)
+                  <span class="auto-badge">આપોઆપ</span>
+                </label>
+                <input type="text" id="fullNameGuj" name="fullNameGuj" class="form-input input-computed" placeholder="નામ + પિતાનું નામ + અટક" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fullNameEng">
+                  વિદ્યાર્થીનું પૂરું નામ (અંગ્રેજીમાં)
+                  <span class="auto-badge">AUTO</span>
+                </label>
+                <input type="text" id="fullNameEng" name="fullNameEng" class="form-input input-computed" placeholder="First + Father + Surname" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="motherNameGuj">માતાનું નામ (ગુજરાતીમાં)</label>
+                <input type="text" id="motherNameGuj" name="motherNameGuj" class="form-input" placeholder="દા.ત. મીનાબેન" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="motherNameEng">માતાનું નામ (અંગ્રેજીમાં)</label>
+                <input type="text" id="motherNameEng" name="motherNameEng" class="form-input" placeholder="e.g. MINABEN" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="religionCasteGuj">ધર્મ અને જાતિ (અનુ.જાતિ / અનુ. જનજાતિ / સા. અને શૈ. પછાત વગેરે) (ગુજરાતીમાં)</label>
+                <input type="text" id="religionCasteGuj" name="religionCasteGuj" class="form-input" placeholder="દા.ત. હિન્દુ — પટેલ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="religionCasteEng">ધર્મ અને જાતિ (અનુ.જાતિ / અનુ. જનજાતિ / સા. અને શૈ. પછાત વગેરે) (અંગ્રેજીમાં)</label>
+                <input type="text" id="religionCasteEng" name="religionCasteEng" class="form-input" placeholder="e.g. HINDU - PATEL" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="birthPlaceGuj">જન્મ સ્થળ (તાલુકા, જિલ્લા સહિત) (ગુજરાતીમાં)</label>
+                <input type="text" id="birthPlaceGuj" name="birthPlaceGuj" class="form-input" placeholder="દા.ત. આણંદ, તા. આણંદ, જિ. આણંદ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="birthPlaceEng">જન્મ સ્થળ (તાલુકા, જિલ્લા સહિત) (અંગ્રેજીમાં)</label>
+                <input type="text" id="birthPlaceEng" name="birthPlaceEng" class="form-input" placeholder="e.g. ANAND, TAL. ANAND, DIST. ANAND" />
+                <div class="field-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Date of Birth -->
+        <section class="form-section" id="section-3" data-section="3" aria-labelledby="sec3-heading" hidden>
+          <div class="section-header">
+            <h2 id="sec3-heading" class="section-title">જન્મ તારીખ <span class="section-title-en">Date of Birth</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group full-width">
+                <label class="field-label" for="dobPicker">જન્મ તારીખ (Date Picker)</label>
+                <div class="custom-date-wrap">
+                  <input type="text" id="dobPicker" name="dobPickerDisplay" class="form-input custom-date-display" placeholder="તારીખ પસંદ કરો (DD-MM-YYYY)" readonly />
+                  <button type="button" class="calendar-trigger-btn" data-calendar-target="dob" aria-label="જન્મ તારીખ કેલેન્ડર ખોલો">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dobDayGuj">તારીખ (આંકડામાં — ૧ થી ૩૧)</label>
+                <input type="text" id="dobDayGuj" name="dobDayGuj" class="form-input" placeholder="દા.ત. ૧૫" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dobDayEng">તારીખ (આંકડામાં — 1 થી 31)</label>
+                <input type="number" id="dobDayEng" name="dobDayEng" class="form-input" min="1" max="31" placeholder="e.g. 15" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dobMonthGuj">માસ (આંકડામાં — ૧ થી ૧૨ )</label>
+                <input type="text" id="dobMonthGuj" name="dobMonthGuj" class="form-input" placeholder="દા.ત. ૮" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dobMonthEng">માસ (આંકડામાં — 1 થી 12)</label>
+                <input type="number" id="dobMonthEng" name="dobMonthEng" class="form-input" min="1" max="12" placeholder="e.g. 8" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dobYearGuj">વર્ષ (આંકડામાં — દા.ત. ૨૦૧૨)</label>
+                <input type="text" id="dobYearGuj" name="dobYearGuj" class="form-input" placeholder="દા.ત. ૨૦૧૨" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dobYearEng">વર્ષ (આંકડામાં — દા.ત. 2012)</label>
+                <input type="number" id="dobYearEng" name="dobYearEng" class="form-input" min="1901" max="2100" placeholder="e.g. 2012" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dobNumericGuj">
+                  જન્મતારીખ (આંકડામાં) (ગુજરાતીમાં)
+                  <span class="auto-badge">આપોઆપ</span>
+                </label>
+                <input type="text" id="dobNumericGuj" name="dobNumericGuj" class="form-input input-computed" placeholder="દા.ત. ૧૫-૮-૨૦૧૨" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dobNumericEng">
+                  જન્મતારીખ (આંકડામાં) (અંગ્રેજીમાં)
+                  <span class="auto-badge">AUTO</span>
+                </label>
+                <input type="text" id="dobNumericEng" name="dobNumericEng" class="form-input input-computed" placeholder="e.g. 15-8-2012" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="dobWordsGuj">
+                  જન્મતારીખ (શબ્દોમાં) (ગુજરાતીમાં)
+                  <span class="auto-badge">આપોઆપ</span>
+                </label>
+                <input type="text" id="dobWordsGuj" name="dobWordsGuj" class="form-input input-computed" placeholder="દા.ત. પંદરમી ઓગસ્ટ બે હજાર બાર" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dobWordsEng">
+                  જન્મતારીખ (શબ્દોમાં) (અંગ્રેજીમાં)
+                  <span class="auto-badge">AUTO</span>
+                </label>
+                <input type="text" id="dobWordsEng" name="dobWordsEng" class="form-input input-computed" placeholder="e.g. FIFTEENTH AUGUST TWO THOUSAND TWELVE" />
+                <div class="field-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: School & Admission Details -->
+        <section class="form-section" id="section-4" data-section="4" aria-labelledby="sec4-heading" hidden>
+          <div class="section-header">
+            <h2 id="sec4-heading" class="section-title">શાળાની માહિતી <span class="section-title-en">School &amp; Admission Details</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="lastSchoolGuj">જ્યાં ભણ્યાં હોય તે છેલ્લી શાળા (ગુજરાતીમાં)</label>
+                <input type="text" id="lastSchoolGuj" name="lastSchoolGuj" class="form-input" value="શ્રી સ્વામીનારાયણ" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="lastSchoolEng">જ્યાં ભણ્યાં હોય તે છેલ્લી શાળા (અંગ્રેજીમાં)</label>
+                <input type="text" id="lastSchoolEng" name="lastSchoolEng" class="form-input" value="SHRI" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="admissionDateGuj">પ્રવેશ તારીખ (ગુજરાતીમાં)</label>
+                <div class="custom-date-wrap">
+                  <input type="text" id="admissionDateGuj" name="admissionDateGuj" class="form-input" placeholder="દા.ત. ૧૫-૦૬-૨૦૨૬" />
+                  <button type="button" class="calendar-trigger-btn" data-calendar-target="admissionGuj" aria-label="પ્રવેશ તારીખ કેલેન્ડર ખોલો">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="admissionDateEng">પ્રવેશ તારીખ (અંગ્રેજીમાં)</label>
+                <div class="custom-date-wrap">
+                  <input type="text" id="admissionDateEng" name="admissionDateEng" class="form-input" placeholder="e.g. 15-06-2026" />
+                  <button type="button" class="calendar-trigger-btn" data-calendar-target="admissionEng" aria-label="Open Admission Date Calendar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="admissionStdSelect">
+                  પ્રવેશ આપવામાં આવેલ ધોરણ અને વર્ગ / પ્રવાહ (ગુજરાતીમાં)
+                  <span class="auto-badge" id="admissionCombinedBadge" hidden></span>
+                </label>
+                <div class="std-varg-pair">
+                  <div class="std-varg-col">
+                    <select id="admissionStdSelect" name="admissionStandard" class="form-select" aria-label="પ્રવેશ ધોરણ">
+                      <option value="">ધોરણ પસંદ કરો</option>
+                      <option value="બાલવાટિકા">બાલવાટિકા (Balvatika)</option>
+                      <option value="ધોરણ ૧">ધોરણ ૧ (Standard 1)</option>
+                      <option value="ધોરણ ૨">ધોરણ ૨ (Standard 2)</option>
+                      <option value="ધોરણ ૩">ધોરણ ૩ (Standard 3)</option>
+                      <option value="ધોરણ ૪">ધોરણ ૪ (Standard 4)</option>
+                      <option value="ધોરણ ૫">ધોરણ ૫ (Standard 5)</option>
+                      <option value="ધોરણ ૬">ધોરણ ૬ (Standard 6)</option>
+                      <option value="ધોરણ ૭">ધોરણ ૭ (Standard 7)</option>
+                      <option value="ધોરણ ૮">ધોરણ ૮ (Standard 8)</option>
+                      <option value="ધોરણ ૯">ધોરણ ૯ (Standard 9)</option>
+                      <option value="ધોરણ ૧૦">ધોરણ ૧૦ (Standard 10)</option>
+                      <option value="ધોરણ ૧૧">ધોરણ ૧૧ (Standard 11)</option>
+                      <option value="ધોરણ ૧૨">ધોરણ ૧૨ (Standard 12)</option>
+                      <option value="__OTHER__">અન્ય / Other</option>
+                    </select>
+                  </div>
+                  <div class="std-varg-col">
+                    <select id="admissionVargSelect" name="admissionVarg" class="form-select" aria-label="પ્રવેશ વર્ગ">
+                      <option value="">વર્ગ પસંદ કરો</option>
+                      <option value="વર્ગ - અ">વર્ગ - અ (Varg - A)</option>
+                      <option value="વર્ગ - બ">વર્ગ - બ (Varg - B)</option>
+                      <option value="વર્ગ - ક">વર્ગ - ક (Varg - C)</option>
+                      <option value="વર્ગ - ડ">વર્ગ - ડ (Varg - D)</option>
+                      <option value="વર્ગ - ઇ">વર્ગ - ઇ (Varg - E)</option>
+                      <option value="વર્ગ - ફ">વર્ગ - ફ (Varg - F)</option>
+                      <option value="વર્ગ - ગ">વર્ગ - ગ (Varg - G)</option>
+                      <option value="વર્ગ - હ">વર્ગ - હ (Varg - H)</option>
+                      <option value="વર્ગ - જ">વર્ગ - જ (Varg - J)</option>
+                      <option value="__OTHER__">અન્ય / Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="conditional-box" id="admissionStdOtherWrap" hidden>
+                  <label class="field-label sub-label" for="admissionStdOther">અન્ય ધોરણની વિગતો (Other Standard Details)</label>
+                  <input type="text" id="admissionStdOther" name="admissionStdOther" class="form-input" placeholder="અન્ય ધોરણ અથવા પ્રવાહની વિગત લખો" />
+                </div>
+                <div class="conditional-box" id="admissionVargOtherWrap" hidden>
+                  <label class="field-label sub-label" for="admissionVargOther">અન્ય વર્ગની વિગતો (Other Varg Details)</label>
+                  <input type="text" id="admissionVargOther" name="admissionVargOther" class="form-input" placeholder="અન્ય વર્ગની વિગત લખો" />
+                </div>
+                <input type="hidden" id="admissionStdGuj" name="admissionStdGuj" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="admissionStdEng">
+                  પ્રવેશ આપવામાં આવેલ ધોરણ અને વર્ગ / પ્રવાહ (અંગ્રેજીમાં)
+                  <span class="auto-badge">AUTO</span>
+                </label>
+                <input type="text" id="admissionStdEng" name="admissionStdEng" class="form-input input-computed" placeholder="e.g. Standard 10 - A" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="mediumGuj">માધ્યમ (ગુજરાતીમાં)</label>
+                <select id="mediumGuj" name="mediumGuj" class="form-select">
+                  <option value="ગુજરાતી" selected>ગુજરાતી</option>
+                  <option value="અંગ્રેજી">અંગ્રેજી</option>
+                  <option value="હિન્દી">હિન્દી</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mediumEng">માધ્યમ</label>
+                <select id="mediumEng" name="mediumEng" class="form-select">
+                  <option value="GUJARATI" selected>GUJARATI</option>
+                  <option value="HINDI">HINDI</option>
+                  <option value="ENGLISH">ENGLISH</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="progressGuj">પ્રગતિ (ગુજરાતીમાં)</label>
+                <select id="progressGuj" name="progressGuj" class="form-select">
+                  <option value="સારી" selected>સારી</option>
+                  <option value="મધ્યમ">મધ્યમ</option>
+                  <option value="સાધારણ">સાધારણ</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="progressEng">પ્રગતિ</label>
+                <select id="progressEng" name="progressEng" class="form-select">
+                  <option value="GOOD" selected>GOOD</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="AVARAGE">AVARAGE</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="conductGuj">વર્તણૂક (ગુજરાતીમાં)</label>
+                <select id="conductGuj" name="conductGuj" class="form-select">
+                  <option value="સારી" selected>સારી</option>
+                  <option value="મધ્યમ">મધ્યમ</option>
+                  <option value="સાધારણ">સાધારણ</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="conductEng">વર્તણૂક</label>
+                <select id="conductEng" name="conductEng" class="form-select">
+                  <option value="GOOD" selected>GOOD</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="AVARAGE">AVARAGE</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Leaving Details -->
+        <section class="form-section" id="section-5" data-section="5" aria-labelledby="sec5-heading" hidden>
+          <div class="section-header">
+            <h2 id="sec5-heading" class="section-title">શાળા છોડવા અંગેની માહિતી <span class="section-title-en">Leaving Details</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="leavingDateGuj">શાળા છોડ્યાની તારીખ (ગુજરાતીમાં)</label>
+                <div class="custom-date-wrap">
+                  <input type="text" id="leavingDateGuj" name="leavingDateGuj" class="form-input" placeholder="દા.ત. ૩૧-૦૫-૨૦૨૭" />
+                  <button type="button" class="calendar-trigger-btn" data-calendar-target="leavingGuj" aria-label="શાળા છોડ્યાની તારીખ કેલેન્ડર ખોલો">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="leavingDateEng">શાળા છોડ્યાની તારીખ (અંગ્રેજીમાં)</label>
+                <div class="custom-date-wrap">
+                  <input type="text" id="leavingDateEng" name="leavingDateEng" class="form-input" placeholder="e.g. 31-05-2027" />
+                  <button type="button" class="calendar-trigger-btn" data-calendar-target="leavingEng" aria-label="Open Leaving Date Calendar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="leavingStdSelect">
+                  શાળા છોડતી વખતે ધોરણ અને વર્ગ (ગુજરાતીમાં)
+                  <span class="auto-badge" id="leavingCombinedBadge" hidden></span>
+                </label>
+                <div class="std-varg-pair">
+                  <div class="std-varg-col">
+                    <select id="leavingStdSelect" name="leavingStandard" class="form-select" aria-label="શાળા છોડતી વખતે ધોરણ">
+                      <option value="">ધોરણ પસંદ કરો</option>
+                      <option value="બાલવાટિકા">બાલવાટિકા (Balvatika)</option>
+                      <option value="ધોરણ ૧">ધોરણ ૧ (Standard 1)</option>
+                      <option value="ધોરણ ૨">ધોરણ ૨ (Standard 2)</option>
+                      <option value="ધોરણ ૩">ધોરણ ૩ (Standard 3)</option>
+                      <option value="ધોરણ ૪">ધોરણ ૪ (Standard 4)</option>
+                      <option value="ધોરણ ૫">ધોરણ ૫ (Standard 5)</option>
+                      <option value="ધોરણ ૬">ધોરણ ૬ (Standard 6)</option>
+                      <option value="ધોરણ ૭">ધોરણ ૭ (Standard 7)</option>
+                      <option value="ધોરણ ૮">ધોરણ ૮ (Standard 8)</option>
+                      <option value="ધોરણ ૯">ધોરણ ૯ (Standard 9)</option>
+                      <option value="ધોરણ ૧૦">ધોરણ ૧૦ (Standard 10)</option>
+                      <option value="ધોરણ ૧૧">ધોરણ ૧૧ (Standard 11)</option>
+                      <option value="ધોરણ ૧૨">ધોરણ ૧૨ (Standard 12)</option>
+                      <option value="__OTHER__">અન્ય / Other</option>
+                    </select>
+                  </div>
+                  <div class="std-varg-col">
+                    <select id="leavingVargSelect" name="leavingVarg" class="form-select" aria-label="શાળા છોડતી વખતે વર્ગ">
+                      <option value="">વર્ગ પસંદ કરો</option>
+                      <option value="વર્ગ - અ">વર્ગ - અ (Varg - A)</option>
+                      <option value="વર્ગ - બ">વર્ગ - બ (Varg - B)</option>
+                      <option value="વર્ગ - ક">વર્ગ - ક (Varg - C)</option>
+                      <option value="વર્ગ - ડ">વર્ગ - ડ (Varg - D)</option>
+                      <option value="વર્ગ - ઇ">વર્ગ - ઇ (Varg - E)</option>
+                      <option value="વર્ગ - ફ">વર્ગ - ફ (Varg - F)</option>
+                      <option value="વર્ગ - ગ">વર્ગ - ગ (Varg - G)</option>
+                      <option value="વર્ગ - હ">વર્ગ - હ (Varg - H)</option>
+                      <option value="વર્ગ - જ">વર્ગ - જ (Varg - J)</option>
+                      <option value="__OTHER__">અન્ય / Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="conditional-box" id="leavingStdOtherWrap" hidden>
+                  <label class="field-label sub-label" for="leavingStdOther">અન્ય ધોરણની વિગતો (Other Standard Details)</label>
+                  <input type="text" id="leavingStdOther" name="leavingStdOther" class="form-input" placeholder="અન્ય ધોરણની વિગત લખો" />
+                </div>
+                <div class="conditional-box" id="leavingVargOtherWrap" hidden>
+                  <label class="field-label sub-label" for="leavingVargOther">અન્ય વર્ગની વિગતો (Other Varg Details)</label>
+                  <input type="text" id="leavingVargOther" name="leavingVargOther" class="form-input" placeholder="અન્ય વર્ગની વિગત લખો" />
+                </div>
+                <input type="hidden" id="leavingStdGuj" name="leavingStdGuj" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="leavingStdEng">
+                  શાળા છોડતી વખતે ધોરણ અને વર્ગ (અંગ્રેજીમાં)
+                  <span class="auto-badge">AUTO</span>
+                </label>
+                <input type="text" id="leavingStdEng" name="leavingStdEng" class="form-input input-computed" placeholder="e.g. Standard 10 - A" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="leavingReasonGuj">શાળા છોડવાનું કારણ (ગુજરાતીમાં)</label>
+                <select id="leavingReasonGuj" name="leavingReasonGujSelect" class="form-select">
+                  <option value="">— પસંદ કરો —</option>
+                  <option value="અન્યત્ર જવાથી">અન્યત્ર જવાથી</option>
+                  <option value="અભ્યાસ છોડી દેવાથી">અભ્યાસ છોડી દેવાથી</option>
+                  <option value="અવસાન થવાથી">અવસાન થવાથી</option>
+                  <option value="__OTHER__">અન્ય / Other</option>
+                </select>
+                <div class="conditional-box" id="leavingReasonGujOtherWrap" hidden>
+                  <label class="field-label sub-label" for="leavingReasonGujOther">અન્ય કારણની વિગતો (ગુજરાતીમાં)</label>
+                  <input type="text" id="leavingReasonGujOther" name="leavingReasonGujOther" class="form-input" placeholder="શાળા છોડવાનું અન્ય કારણ દાખલ કરો" />
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="leavingReasonEng">શાળા છોડવાનું કારણ (અંગ્રેજીમાં)</label>
+                <select id="leavingReasonEng" name="leavingReasonEngSelect" class="form-select">
+                  <option value="">— Select —</option>
+                  <option value="TO GO ELSE WHERE">TO GO ELSE WHERE</option>
+                  <option value="LEFT FROM EDUCATION">LEFT FROM EDUCATION</option>
+                  <option value="DUE TO DEAD">DUE TO DEAD</option>
+                  <option value="__OTHER__">અન્ય / Other</option>
+                </select>
+                <div class="conditional-box" id="leavingReasonEngOtherWrap" hidden>
+                  <label class="field-label sub-label" for="leavingReasonEngOther">Other Reason Details (English)</label>
+                  <input type="text" id="leavingReasonEngOther" name="leavingReasonEngOther" class="form-input" placeholder="Enter other leaving reason." />
+                </div>
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group full-width">
+                <label class="field-label" for="feeStatus">ફી ભરી / બાકી / માફી અંગેની માહિતી</label>
+                <select id="feeStatus" name="feeStatus" class="form-select">
+                  <option value="">— પસંદ કરો —</option>
+                  <option value="ભરેલ છે">ભરેલ છે</option>
+                  <option value="બાકી છે">બાકી છે</option>
+                  <option value="માફી છે">માફી છે</option>
+                </select>
+                <div class="field-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: IDs & Certificate Numbers -->
+        <section class="form-section" id="section-6" data-section="6" aria-labelledby="sec6-heading" hidden>
+          <div class="section-header">
+            <h2 id="sec6-heading" class="section-title">ઓળખ અને પ્રમાણપત્ર નંબર <span class="section-title-en">IDs &amp; Certificate Numbers</span></h2>
+          </div>
+
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="lcNumber">એલ.સી. નંબર</label>
+                <input type="text" id="lcNumber" name="lcNumber" class="form-input" placeholder="દા.ત. 204" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="lcBookNumber">એલ.સી. બુક નંબર</label>
+                <input type="text" id="lcBookNumber" name="lcBookNumber" class="form-input" placeholder="દા.ત. 12" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="aadhaarNumber">આધાર કાર્ડ નંબર</label>
+                <input type="text" id="aadhaarNumber" name="aadhaarNumber" class="form-input" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="udiseNumber">યુ-ડાયસ નંબર</label>
+                <input type="text" id="udiseNumber" name="udiseNumber" class="form-input" inputmode="numeric" maxlength="18" placeholder="યુ-ડાયસ નંબર" />
+                <div class="field-feedback"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="penNumber">પેન નંબર</label>
+                <input type="text" id="penNumber" name="penNumber" class="form-input" inputmode="numeric" maxlength="15" placeholder="૧૧ અંકનો પેન નંબર" />
+                <div class="field-feedback"></div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="apaarId">અપાર આઈ.ડી. નંબર</label>
+                <input type="text" id="apaarId" name="apaarId" class="form-input" inputmode="numeric" maxlength="15" placeholder="૧૨ અંકનો અપાર આઈ.ડી." />
+                <div class="field-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Minimal Footer Navigation -->
+        <div class="form-footer">
+          <button type="button" class="btn btn-secondary" id="prevBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>પાછળ</span>
+          </button>
+
+          <div class="footer-step-indicator" id="footerStepIndicator">1 / 6</div>
+
+          <div class="footer-right-actions">
+            <button type="button" class="btn btn-primary" id="nextBtn">
+              <span>આગળ</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-emerald" id="reviewBtn" hidden>
+              <span>માહિતી તપાસો (SAVE)</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="reviewModalTitle" class="modal-title">માહિતી ચકાસો</h3>
+        <button type="button" class="modal-close" data-close-modal="reviewModal" aria-label="બંધ કરો">&times;</button>
+      </div>
+      <div class="modal-body" id="reviewModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="reviewModal">સુધારો કરો</button>
+        <button type="button" class="btn btn-emerald" id="confirmSubmitBtn">
+          <span class="btn-label">નોંધણી સાચવો (SAVE)</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="resetModalTitle" class="modal-title">ફોર્મ રીસેટ કરવું છે?</h3>
+        <button type="button" class="modal-close" data-close-modal="resetModal" aria-label="બંધ કરો">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">ભરેલી તમામ માહિતી ભૂંસાઈ જશે. શું તમે આગળ વધવા માંગો છો?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="resetModal">રદ કરો</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">રીસેટ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Celebration Overlay (Inspired by D:\school-claude) -->
+  <div id="successOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="successHeadline">
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <div class="success-stage">
+      <div class="success-badge-wrap">
+        <span class="success-ripple success-ripple-1"></span>
+        <span class="success-ripple success-ripple-2"></span>
+        <span class="success-ripple success-ripple-3"></span>
+        <svg class="success-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="successGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#059669" />
+              <stop offset="100%" stop-color="#10B981" />
+            </linearGradient>
+          </defs>
+          <circle class="success-circle-stroke" cx="50" cy="50" r="44"></circle>
+          <circle class="success-circle-bg" cx="50" cy="50" r="44"></circle>
+          <path class="success-check-stroke" d="M31 52 L44 65 L70 37"></path>
+        </svg>
+      </div>
+
+      <h2 id="successHeadline" class="success-headline">માહિતી સફળતાપૂર્વક સાચવાઈ ગઈ!</h2>
+      <p class="success-subtitle">Saved successfully</p>
+
+      <div class="success-summary-card">
+        <div id="successSummaryRows"></div>
+      </div>
+
+      <div class="success-actions">
+        <button type="button" class="btn btn-emerald" id="newEntryBtn">નવી નોંધણી (New Entry)</button>
+        <button type="button" class="btn btn-secondary" id="reviewSavedBtn">ફરી જુઓ (Review)</button>
+        <button type="button" class="btn btn-secondary" id="downloadJsonBtn">JSON ડાઉનલોડ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Shared Custom White-Theme Calendar Popover -->
+  <div class="calendar-popover" id="customCalendarPopover" role="dialog" aria-modal="false" aria-label="તારીખ પસંદ કરો" hidden>
+    <div class="cal-header">
+      <button type="button" class="cal-nav-btn" id="calPrevMonth" aria-label="પાછલો મહિનો">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="cal-selectors">
+        <select id="calMonthSelect" class="cal-select" aria-label="મહિનો"></select>
+        <select id="calYearSelect" class="cal-select" aria-label="વર્ષ"></select>
+      </div>
+      <button type="button" class="cal-nav-btn" id="calNextMonth" aria-label="આગલો મહિનો">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>રવિ</span><span>સોમ</span><span>મંગળ</span><span>બુધ</span><span>ગુરુ</span><span>શુક્ર</span><span>શનિ</span>
+    </div>
+    <div class="cal-days" id="calDaysGrid"></div>
+    <div class="cal-footer">
+      <button type="button" class="cal-footer-btn" id="calTodayBtn">આજની તારીખ</button>
+      <button type="button" class="cal-footer-btn cal-clear-btn" id="calClearBtn">ખાલી કરો</button>
+    </div>
+  </div>
+
+  <script src="dob-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
