@@ -2,23 +2,31 @@
 <html lang="gu">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>વિદ્યાર્થી માહિતી નોંધણી ફોર્મ — Student GR Entry Form</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Serif+Gujarati:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
 </head>
 <body>
   <div class="app-shell">
+    <div class="ledger-canvas" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-marigold" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-glow-indigo" aria-hidden="true"></div>
+
     <!-- Minimal Glassmorphic Header -->
-    <header class="app-header">
+    <header class="app-header animate-in-1">
       <div class="header-inner">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 1 2 17.5v-12z"/>
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 0 2.5-2.5v-12z"/>
+              <path d="M15.5 3v7l1.75-1.2L19 10V3" fill="currentColor" fill-opacity="0.22"/>
             </svg>
           </div>
           <h1 class="app-title">વિદ્યાર્થી માહિતી નોંધણી ફોર્મ <span class="title-en">Student GR Entry Form</span></h1>
@@ -28,27 +36,39 @@
             <span class="progress-dot" aria-hidden="true"></span>
             <span class="progress-value" id="overallProgressText">0%</span>
           </div>
-          <button type="button" class="btn-icon-ghost" id="resetTriggerBtn" title="ફોર્મ રીસેટ કરો" aria-label="ફોર્મ રીસેટ કરો">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="btn-icon-round" id="resetTriggerBtn" data-tooltip="ફોર્મ રીસેટ કરો" aria-label="ફોર્મ રીસેટ કરો">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
             </svg>
           </button>
         </div>
       </div>
-      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
-        <div class="progress-fill" id="overallProgressFill"></div>
-      </div>
     </header>
 
     <!-- Main Workspace -->
     <main class="main-container">
       <!-- Sleek Section Navigation -->
-      <nav class="stepper-nav" aria-label="ફોર્મ વિભાગો">
+      <nav class="stepper-nav animate-in-2" aria-label="ફોર્મ વિભાગો">
+        <!-- Mobile/Tablet Story-Segment Progress -->
+        <div class="story-progress" aria-hidden="true">
+          <div class="story-segments">
+            <button type="button" class="story-seg is-active" data-story-step="1"><span class="story-seg-fill"></span></button>
+            <button type="button" class="story-seg" data-story-step="2"><span class="story-seg-fill"></span></button>
+            <button type="button" class="story-seg" data-story-step="3"><span class="story-seg-fill"></span></button>
+            <button type="button" class="story-seg" data-story-step="4"><span class="story-seg-fill"></span></button>
+            <button type="button" class="story-seg" data-story-step="5"><span class="story-seg-fill"></span></button>
+            <button type="button" class="story-seg" data-story-step="6"><span class="story-seg-fill"></span></button>
+          </div>
+          <div class="story-active-label" id="storyActiveLabel">૦૧ · શૈક્ષણિક વર્ષ</div>
+        </div>
+
+        <!-- Desktop Thread Rail -->
         <ol class="stepper-list" id="stepperList">
+          <div class="thread-track" aria-hidden="true"><div class="thread-fill" id="threadFill"></div></div>
           <li class="stepper-item active" data-step="1">
             <button type="button" class="stepper-btn" data-step="1" aria-current="step">
-              <span class="step-badge">1</span>
+              <span class="step-badge"><span class="step-num-guj">૧</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">શૈક્ષણિક વર્ષ</span>
                 <span class="step-sub">Academic Year</span>
@@ -57,7 +77,7 @@
           </li>
           <li class="stepper-item" data-step="2">
             <button type="button" class="stepper-btn" data-step="2">
-              <span class="step-badge">2</span>
+              <span class="step-badge"><span class="step-num-guj">૨</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">મૂળભૂત માહિતી</span>
                 <span class="step-sub">Basic Details</span>
@@ -66,7 +86,7 @@
           </li>
           <li class="stepper-item" data-step="3">
             <button type="button" class="stepper-btn" data-step="3">
-              <span class="step-badge">3</span>
+              <span class="step-badge"><span class="step-num-guj">૩</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">જન્મ તારીખ</span>
                 <span class="step-sub">Date of Birth</span>
@@ -75,7 +95,7 @@
           </li>
           <li class="stepper-item" data-step="4">
             <button type="button" class="stepper-btn" data-step="4">
-              <span class="step-badge">4</span>
+              <span class="step-badge"><span class="step-num-guj">૪</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">શાળાની માહિતી</span>
                 <span class="step-sub">School Details</span>
@@ -84,7 +104,7 @@
           </li>
           <li class="stepper-item" data-step="5">
             <button type="button" class="stepper-btn" data-step="5">
-              <span class="step-badge">5</span>
+              <span class="step-badge"><span class="step-num-guj">૫</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">શાળા છોડવા અંગે</span>
                 <span class="step-sub">Leaving Details</span>
@@ -93,7 +113,7 @@
           </li>
           <li class="stepper-item" data-step="6">
             <button type="button" class="stepper-btn" data-step="6">
-              <span class="step-badge">6</span>
+              <span class="step-badge"><span class="step-num-guj">૬</span><svg class="step-check-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="step-meta">
                 <span class="step-title">ઓળખ અને પ્રમાણપત્ર</span>
                 <span class="step-sub">IDs &amp; Numbers</span>
@@ -104,17 +124,22 @@
       </nav>
 
       <!-- Registration Form Surface -->
-      <form id="studentGrForm" class="form-card" novalidate>
+      <form id="studentGrForm" class="form-card animate-in-3" novalidate>
         <!-- SECTION 1: Academic Year -->
         <section class="form-section active" id="section-1" data-section="1" aria-labelledby="sec1-heading">
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૧</div>
             <h2 id="sec1-heading" class="section-title">શૈક્ષણિક વર્ષ <span class="section-title-en">Academic Year</span></h2>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+              <div class="progress-fill" id="overallProgressFill"></div>
+            </div>
           </div>
 
           <div class="section-body">
             <div class="academic-year-wrap">
+              <div class="ay-hero-display is-empty" id="ayHeroDisplay" aria-hidden="true">—</div>
               <div class="field-group full-width">
-                <label class="field-label required" for="academicYearSearch">શૈક્ષણિક વર્ષ (Academic Year)</label>
+                <label class="field-label required" for="academicYearSearch">શૈક્ષણિક વર્ષ (Academic Year) <span class="required-pill">ફરજિયાત / Required</span></label>
                 <div class="searchable-select" id="academicYearDropdown">
                   <input type="hidden" id="academicYear" name="academicYear" required />
                   <button type="button" class="select-trigger" id="academicYearTrigger" aria-haspopup="listbox" aria-expanded="false">
@@ -152,6 +177,7 @@
         <!-- SECTION 2: Basic Details -->
         <section class="form-section" id="section-2" data-section="2" aria-labelledby="sec2-heading" hidden>
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૨</div>
             <h2 id="sec2-heading" class="section-title">મૂળભૂત માહિતી <span class="section-title-en">Basic Details</span></h2>
           </div>
 
@@ -252,6 +278,7 @@
         <!-- SECTION 3: Date of Birth -->
         <section class="form-section" id="section-3" data-section="3" aria-labelledby="sec3-heading" hidden>
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૩</div>
             <h2 id="sec3-heading" class="section-title">જન્મ તારીખ <span class="section-title-en">Date of Birth</span></h2>
           </div>
 
@@ -345,6 +372,7 @@
         <!-- SECTION 4: School & Admission Details -->
         <section class="form-section" id="section-4" data-section="4" aria-labelledby="sec4-heading" hidden>
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૪</div>
             <h2 id="sec4-heading" class="section-title">શાળાની માહિતી <span class="section-title-en">School &amp; Admission Details</span></h2>
           </div>
 
@@ -417,6 +445,7 @@
                       <option value="__OTHER__">અન્ય / Other</option>
                     </select>
                   </div>
+                  <span class="std-varg-connector" aria-hidden="true">-</span>
                   <div class="std-varg-col">
                     <select id="admissionVargSelect" name="admissionVarg" class="form-select" aria-label="પ્રવેશ વર્ગ">
                       <option value="">વર્ગ પસંદ કરો</option>
@@ -516,6 +545,7 @@
         <!-- SECTION 5: Leaving Details -->
         <section class="form-section" id="section-5" data-section="5" aria-labelledby="sec5-heading" hidden>
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૫</div>
             <h2 id="sec5-heading" class="section-title">શાળા છોડવા અંગેની માહિતી <span class="section-title-en">Leaving Details</span></h2>
           </div>
 
@@ -577,6 +607,7 @@
                       <option value="__OTHER__">અન્ય / Other</option>
                     </select>
                   </div>
+                  <span class="std-varg-connector" aria-hidden="true">-</span>
                   <div class="std-varg-col">
                     <select id="leavingVargSelect" name="leavingVarg" class="form-select" aria-label="શાળા છોડતી વખતે વર્ગ">
                       <option value="">વર્ગ પસંદ કરો</option>
@@ -661,6 +692,7 @@
         <!-- SECTION 6: IDs & Certificate Numbers -->
         <section class="form-section" id="section-6" data-section="6" aria-labelledby="sec6-heading" hidden>
           <div class="section-header">
+            <div class="ghost-numeral" aria-hidden="true">૦૬</div>
             <h2 id="sec6-heading" class="section-title">ઓળખ અને પ્રમાણપત્ર નંબર <span class="section-title-en">IDs &amp; Certificate Numbers</span></h2>
           </div>
 
@@ -776,8 +808,8 @@
         <svg class="success-svg" viewBox="0 0 100 100" aria-hidden="true">
           <defs>
             <linearGradient id="successGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#059669" />
-              <stop offset="100%" stop-color="#10B981" />
+              <stop offset="0%" stop-color="#14B87A" />
+              <stop offset="100%" stop-color="#0FA3B1" />
             </linearGradient>
           </defs>
           <circle class="success-circle-stroke" cx="50" cy="50" r="44"></circle>
@@ -829,5 +861,6 @@
 
   <script src="dob-data.js"></script>
   <script src="app.js"></script>
+  <script src="js/ui-enhance.js" defer></script>
 </body>
 </html>

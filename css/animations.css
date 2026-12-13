@@ -1,0 +1,158 @@
+/* ==========================================================================
+   THE LIVING REGISTER — Weighted-Calm Motion Language (Transform & Opacity Only)
+   ========================================================================== */
+
+@keyframes glowDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-44px, 32px, 0) scale(1.06); }
+}
+
+@keyframes glowDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(48px, -36px, 0) scale(1.05); }
+}
+
+/* Initial Page Load Cascade (backwards fill-mode -> zero settled stacking trap) */
+.animate-in-1 { animation: pageFadeUp var(--dur-slow) var(--ease-out) backwards; }
+.animate-in-2 { animation: pageFadeUp var(--dur-slow) var(--ease-out) 60ms backwards; }
+.animate-in-3 { animation: pageFadeUp var(--dur-slow) var(--ease-out) 120ms backwards; }
+
+@keyframes pageFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Direction-Aware Section Transitions */
+.form-section.active {
+  animation: sectionInRight var(--dur-slow) var(--ease-out) backwards;
+}
+
+.form-section.active.dir-back {
+  animation: sectionInLeft var(--dur-slow) var(--ease-out) backwards;
+}
+
+@keyframes sectionInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes sectionInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Ghost Numeral Parallax & Title Rise */
+.form-section.active .ghost-numeral {
+  animation: ghostParallax var(--dur-xl) var(--ease-out) backwards;
+}
+
+.form-section.active .section-title {
+  animation: titleRise var(--dur-slow) var(--ease-out) 40ms backwards;
+}
+
+@keyframes ghostParallax {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes titleRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Staggered Field Group Reveal (capped at 8 items) */
+.form-section.active .field-group:nth-child(1) { animation: fieldReveal var(--dur-med) var(--ease-out) 40ms backwards; }
+.form-section.active .field-group:nth-child(2) { animation: fieldReveal var(--dur-med) var(--ease-out) 80ms backwards; }
+.form-section.active .field-group:nth-child(3) { animation: fieldReveal var(--dur-med) var(--ease-out) 120ms backwards; }
+.form-section.active .field-group:nth-child(4) { animation: fieldReveal var(--dur-med) var(--ease-out) 160ms backwards; }
+.form-section.active .field-group:nth-child(5) { animation: fieldReveal var(--dur-med) var(--ease-out) 200ms backwards; }
+.form-section.active .field-group:nth-child(6) { animation: fieldReveal var(--dur-med) var(--ease-out) 240ms backwards; }
+.form-section.active .field-group:nth-child(7) { animation: fieldReveal var(--dur-med) var(--ease-out) 280ms backwards; }
+.form-section.active .field-group:nth-child(n+8) { animation: fieldReveal var(--dur-med) var(--ease-out) 320ms backwards; }
+
+@keyframes fieldReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes conditionalReveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Active Bead Halo Pulse */
+@keyframes beadHaloPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%      { transform: scale(1.22); opacity: 0.25; }
+}
+
+/* Gentle Shake for Required Academic Year */
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+.is-shaking {
+  animation: gentleShake 360ms var(--ease-out);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Success Overlay Animations */
+.success-overlay.is-visible .success-ripple-1 { animation: successRipple 1.6s var(--ease-out) 200ms forwards; }
+.success-overlay.is-visible .success-ripple-2 { animation: successRipple 1.6s var(--ease-out) 420ms forwards; }
+.success-overlay.is-visible .success-ripple-3 { animation: successRipple 1.6s var(--ease-out) 640ms forwards; }
+.success-overlay.is-visible .success-circle-stroke { animation: drawStroke 440ms var(--ease-out) 80ms forwards; }
+.success-overlay.is-visible .success-circle-bg { animation: successCirclePop 540ms var(--ease-soft) 180ms forwards; }
+.success-overlay.is-visible .success-check-stroke { animation: drawStroke 340ms var(--ease-out) 440ms forwards; }
+.success-overlay.is-visible .success-headline .word { animation: wordRise 380ms var(--ease-out) forwards; }
+
+@keyframes drawStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes successCirclePop {
+  0%   { opacity: 0; transform: scale(0.6); }
+  65%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes successRipple {
+  0%   { opacity: 0.65; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+@keyframes wordRise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow,
+  .stepper-item.active .step-badge::after,
+  .success-ripple {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .animate-in-1,
+  .animate-in-2,
+  .animate-in-3,
+  .form-section.active,
+  .form-section.active .ghost-numeral,
+  .form-section.active .section-title,
+  .form-section.active .field-group {
+    animation: none !important;
+  }
+
+  .success-headline .word {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   THE LIVING REGISTER — Design Tokens
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Surfaces & Ink */
+  --paper: #FFFFFF;
+  --well: #F5F6FA;
+  --well-hover: #EFF1F8;
+  --hairline: #E7E9F1;
+
+  --ink-900: #0E1A33;
+  --ink-700: #2B3A5C;
+  --ink-500: #5B6785;
+  --ink-300: #A7AFC3;
+
+  /* Marigold Accent & Semantics */
+  --accent: #FF9F1C;
+  --accent-soft: #FFF3DD;
+  --accent-ink: #B96A00;
+  --ok: #14B87A;
+  --danger: #E5484D;
+  --warn: #F5A524;
+
+  /* Six Section Tints */
+  --sec-1-bg: #FFF3DD; --sec-1-fg: #B96A00;
+  --sec-2-bg: #ECEEFF; --sec-2-fg: #3D45D6;
+  --sec-3-bg: #FFEDF1; --sec-3-fg: #D6336C;
+  --sec-4-bg: #E2F8F4; --sec-4-fg: #0B8F82;
+  --sec-5-bg: #F1EAFF; --sec-5-fg: #7B3FE4;
+  --sec-6-bg: #E6F4FF; --sec-6-fg: #1C7ED6;
+
+  /* Radii */
+  --r-1: 10px;
+  --r-2: 14px;
+  --r-3: 18px;
+  --r-4: 22px;
+  --r-5: 28px;
+
+  /* Spacing Scale (4/8/12/16/24/32/48/64) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Shadows */
+  --sh-1: 0 1px 2px rgba(14, 26, 51, 0.05);
+  --sh-2: 0 10px 30px -12px rgba(14, 26, 51, 0.14);
+  --sh-pop: 0 24px 60px -20px rgba(14, 26, 51, 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-med: 260ms;
+  --dur-slow: 420ms;
+  --dur-xl: 640ms;
+
+  /* Z-index Scale */
+  --z-field: 1;
+  --z-dock: 50;
+  --z-drawer: 800;
+  --z-pop: 1000;
+  --z-toast: 1100;
+  --z-success: 2000;
+
+  /* Typography */
+  --font-serif: "Noto Serif Gujarati", "Fraunces", Georgia, serif;
+  --font-sans: "Noto Sans Gujarati", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-soft: linear(
+      0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
+      1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%,
+      1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%,
+      0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+    );
+  }
+}
