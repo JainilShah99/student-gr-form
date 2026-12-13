@@ -6,7 +6,7 @@
 
   function getSession() {
     try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
+      const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed?.token || !parsed?.csrfToken) return null;
@@ -17,7 +17,7 @@
   }
 
   function setSession(data) {
-    sessionStorage.setItem(
+    localStorage.setItem(
       SESSION_KEY,
       JSON.stringify({
         token: data.token,
@@ -28,7 +28,7 @@
   }
 
   function clearSession() {
-    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
   }
 
   async function authFetch(path, options = {}) {

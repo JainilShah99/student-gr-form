@@ -208,3 +208,170 @@
     border-radius: 16px;
   }
 }
+
+/* Premium Responsive Student Grid */
+.records-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.student-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid rgba(28, 37, 65, 0.1);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(20, 29, 54, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.student-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(20, 29, 54, 0.09);
+  border-color: rgba(45, 62, 117, 0.24);
+}
+
+.student-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ay-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.student-card-name-guj {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  line-height: 1.35;
+}
+
+.student-card-name-eng {
+  margin: 2px 0 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-500, #64748b);
+}
+
+.student-card-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(28, 37, 65, 0.07);
+  border-bottom: 1px solid rgba(28, 37, 65, 0.07);
+  margin-bottom: 14px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta-item-full {
+  grid-column: 1 / -1;
+}
+
+.meta-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-500, #64748b);
+}
+
+.meta-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-card-actions {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-card-view,
+.btn-card-edit,
+.btn-card-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn-card-view {
+  background: var(--ink-900, #1c2541);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(28, 37, 65, 0.18);
+}
+
+.btn-card-view:hover {
+  background: #2d3e75;
+  transform: translateY(-1px);
+}
+
+.btn-card-edit {
+  background: rgba(45, 62, 117, 0.09);
+  color: #1e3a8a;
+  border-color: rgba(45, 62, 117, 0.2);
+}
+
+.btn-card-edit:hover {
+  background: rgba(45, 62, 117, 0.16);
+}
+
+.btn-card-delete {
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.btn-card-delete:hover {
+  background: rgba(220, 38, 38, 0.15);
+}
+
+.grid-state-card {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 42px 16px;
+  color: var(--ink-500, #64748b);
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px dashed rgba(28, 37, 65, 0.16);
+  border-radius: 16px;
+}
+
+@media (max-width: 480px) {
+  .records-grid {
+    grid-template-columns: 1fr;
+  }
+}

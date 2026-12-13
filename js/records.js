@@ -18,7 +18,7 @@
   const recordsLoginBtn = document.getElementById('recordsLoginBtn');
   const logoutBtn = document.getElementById('logoutBtn');
 
-  const tbody = document.getElementById('recordsTbody');
+  const recordsGrid = document.getElementById('recordsGrid');
   const searchInput = document.getElementById('searchInput');
   const pageSizeSelect = document.getElementById('pageSizeSelect');
   const refreshBtn = document.getElementById('refreshBtn');
@@ -61,7 +61,7 @@
     recordsSection.hidden = true;
     totalCountPill.hidden = true;
     logoutBtn.hidden = true;
-    tbody.innerHTML = '';
+    recordsGrid.innerHTML = '';
     recordsPasscodeInput.value = '';
     recordsLoginFeedback.textContent = '';
   }
@@ -86,19 +86,19 @@
     document.body.style.overflow = '';
   }
 
-  function renderRows(students) {
+  function renderCards(students) {
     if (!students.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">કોઈ વિદ્યાર્થી રેકોર્ડ મળ્યો નથી. (No records found)</td></tr>`;
+      recordsGrid.innerHTML = `<div class="grid-state-card">કોઈ વિદ્યાર્થી રેકોર્ડ મળ્યો નથી. (No records found)</div>`;
       return;
     }
 
-    tbody.innerHTML = students
+    recordsGrid.innerHTML = students
       .map((s) => {
         const nameGuj = s.fullNameGuj || [s.firstNameGuj, s.fatherNameGuj, s.surnameGuj].filter(Boolean).join(' ') || '—';
-        const nameEng = s.fullNameEng || [s.firstNameEng, s.fatherNameEng, s.surnameEng].filter(Boolean).join(' ') || '';
+        const nameEng = s.fullNameEng || [s.firstNameEng, s.fatherNameEng, s.surnameEng].filter(Boolean).join(' ') || '—';
         const dob = s.dobNumericEng || s.dobNumericGuj || '—';
         const std = s.admissionStdGuj || s.admissionStdEng || s.admissionStandard || '—';
-        const medium = s.mediumGuj || s.mediumEng || '';
+        const medium = s.mediumGuj || s.mediumEng || '—';
         const ids = [
           s.aadhaarNumber ? `Aadhaar: ${s.aadhaarNumber}` : '',
           s.penNumber ? `PEN: ${s.penNumber}` : '',
@@ -107,40 +107,47 @@
           .filter(Boolean)
           .join(' · ') || '—';
 
+        const viewHref = `view.html?gr=${encodeURIComponent(s.grNumber)}`;
         const editHref = `index.html?edit=${encodeURIComponent(s.grNumber)}`;
-        const displayName = nameEng || nameGuj;
+        const displayName = nameEng !== '—' ? nameEng : nameGuj;
 
         return `
-          <tr>
-            <td><span class="gr-badge">${escapeHtml(s.grNumber)}</span></td>
-            <td>${escapeHtml(s.academicYear || '—')}</td>
-            <td>
-              <div class="cell-primary">${escapeHtml(nameGuj)}</div>
-              ${nameEng ? `<div class="cell-sub">${escapeHtml(nameEng)}</div>` : ''}
-            </td>
-            <td>
-              <div class="cell-primary">${escapeHtml(dob)}</div>
-              ${s.dobWordsEng ? `<div class="cell-sub">${escapeHtml(s.dobWordsEng)}</div>` : ''}
-            </td>
-            <td>
-              <div class="cell-primary">${escapeHtml(std)}</div>
-              ${medium ? `<div class="cell-sub">${escapeHtml(medium)}</div>` : ''}
-            </td>
-            <td><div class="cell-sub">${escapeHtml(ids)}</div></td>
-            <td class="col-actions">
-              <div class="row-actions">
-                <a href="${editHref}" class="btn-row-edit">સુધારો (Edit)</a>
-                <button type="button" class="btn-row-delete" data-delete-gr="${escapeHtml(s.grNumber)}" data-delete-name="${escapeHtml(displayName)}">કાઢી નાખો</button>
+          <article class="student-card">
+            <div>
+              <div class="student-card-top">
+                <span class="gr-badge">GR #${escapeHtml(s.grNumber)}</span>
+                <span class="ay-pill">${escapeHtml(s.academicYear || '—')}</span>
               </div>
-            </td>
-          </tr>
+              <h2 class="student-card-name-guj">${escapeHtml(nameGuj)}</h2>
+              <p class="student-card-name-eng">${escapeHtml(nameEng)}</p>
+              <div class="student-card-meta">
+                <div class="meta-item">
+                  <span class="meta-label">જન્મ તારીખ (DOB)</span>
+                  <span class="meta-val">${escapeHtml(dob)}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">દાખલ ધોરણ / માધ્યમ</span>
+                  <span class="meta-val">${escapeHtml(std)} (${escapeHtml(medium)})</span>
+                </div>
+                <div class="meta-item meta-item-full">
+                  <span class="meta-label">ઓળખ નંબર (IDs)</span>
+                  <span class="meta-val">${escapeHtml(ids)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="student-card-actions">
+              <a href="${viewHref}" target="_blank" rel="noopener noreferrer" class="btn-card-view">જુઓ · View</a>
+              <a href="${editHref}" class="btn-card-edit">સુધારો · Edit</a>
+              <button type="button" class="btn-card-delete" data-delete-gr="${escapeHtml(s.grNumber)}" data-delete-name="${escapeHtml(displayName)}">કાઢી નાખો</button>
+            </div>
+          </article>
         `;
       })
       .join('');
   }
 
   async function loadRecords() {
-    tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">માહિતી લોડ થઈ રહી છે...</td></tr>`;
+    recordsGrid.innerHTML = `<div class="grid-state-card">માહિતી લોડ થઈ રહી છે...</div>`;
     try {
       const params = new URLSearchParams({
         q: state.q,
@@ -165,9 +172,9 @@
       prevPageBtn.disabled = state.page <= 1;
       nextPageBtn.disabled = state.page >= state.totalPages;
 
-      renderRows(data.students || []);
+      renderCards(data.students || []);
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="7" class="table-state-cell">ડેટાબેઝ સાથે જોડાણ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</td></tr>`;
+      recordsGrid.innerHTML = `<div class="grid-state-card">ડેટાબેઝ સાથે જોડાણ થઈ શક્યું નથી. કૃપા કરીને ફરી પ્રયાસ કરો.</div>`;
       showToast(err.message || 'લોડ કરવામાં ભૂલ આવી.', 'error');
     }
   }
@@ -233,7 +240,7 @@
     }
   });
 
-  tbody.addEventListener('click', (e) => {
+  recordsGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-delete-gr]');
     if (!btn) return;
     openDeleteModal(btn.dataset.deleteGr, btn.dataset.deleteName);
@@ -265,7 +272,7 @@
       if (!res.ok) throw new Error(data.error || 'રેકોર્ડ કાઢી શકાયો નથી.');
       closeDeleteModal();
       showToast(`GR નંબર ${gr} સફળતાપૂર્વક કાઢી નાખ્યો છે.`, 'success');
-      if (state.page > 1 && tbody.querySelectorAll('tr').length === 1) {
+      if (state.page > 1 && recordsGrid.querySelectorAll('.student-card').length === 1) {
         state.page -= 1;
       }
       await loadRecords();

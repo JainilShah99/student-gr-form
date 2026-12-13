@@ -1050,18 +1050,79 @@
     window.scrollTo({ top: Math.max(0, cardTop), behavior: 'smooth' });
   }
 
+  function setGrFeedback(message) {
+    const grInput = document.getElementById('grNumber');
+    const feedback = document.getElementById('grNumberFeedback');
+    const group = grInput?.closest('.field-group');
+    if (!grInput || !group) return;
+    if (message) {
+      group.classList.add('is-invalid');
+      if (feedback) feedback.textContent = message;
+    } else {
+      group.classList.remove('is-invalid');
+      if (feedback) feedback.textContent = '';
+    }
+  }
+
+  async function validateGrNumber(checkRemote = true) {
+    const grInput = document.getElementById('grNumber');
+    const gr = grInput ? grInput.value.trim() : '';
+    if (!gr) {
+      setGrFeedback('કૃપા કરીને વિદ્યાર્થીનો જી.આર. નંબર દાખલ કરો (GR Number is required).');
+      return false;
+    }
+    if (checkRemote && gr !== state.editOriginalGr) {
+      if (!window.GRAuth?.getSession()) {
+        const authed = await ensureAuthenticated();
+        if (!authed) {
+          setGrFeedback('GR નંબર ચકાસવા માટે સ્ટાફ લૉગિન જરૂરી છે.');
+          return false;
+        }
+      }
+      try {
+        const res = await window.GRAuth.authFetch(`/api/students/check/${encodeURIComponent(gr)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.exists) {
+            setGrFeedback(
+              `GR Number ${gr} already exists for student ${data.studentName}. Please enter a different GR Number.`
+            );
+            return false;
+          }
+        }
+      } catch (err) {
+        console.warn('GR check skipped (offline?):', err);
+      }
+    }
+    setGrFeedback('');
+    return true;
+  }
+
   function initNavigation() {
     prevBtn.addEventListener('click', () => {
       goToSection(state.currentSection - 1);
     });
 
+    async function handleSectionAdvance(targetSection) {
+      if (state.currentSection === 2 && targetSection > 2) {
+        const grOk = await validateGrNumber(true);
+        if (!grOk) {
+          const msg = document.getElementById('grNumberFeedback')?.textContent || 'GR Number તપાસો.';
+          document.getElementById('grNumber')?.focus();
+          showToast(msg, 'error');
+          return;
+        }
+      }
+      goToSection(targetSection);
+    }
+
     nextBtn.addEventListener('click', () => {
-      goToSection(state.currentSection + 1);
+      handleSectionAdvance(state.currentSection + 1);
     });
 
     stepperItems.forEach((item) => {
       item.querySelector('.stepper-btn').addEventListener('click', () => {
-        goToSection(Number(item.dataset.step));
+        handleSectionAdvance(Number(item.dataset.step));
       });
     });
   }
@@ -1381,51 +1442,10 @@
       showToast('ફોર્મ રીસેટ થઈ ગયું છે.', 'success');
     });
 
-    function setGrFeedback(message) {
-      const grInput = document.getElementById('grNumber');
-      const feedback = document.getElementById('grNumberFeedback');
-      const group = grInput?.closest('.field-group');
-      if (!grInput || !group) return;
-      if (message) {
-        group.classList.add('is-invalid');
-        if (feedback) feedback.textContent = message;
-      } else {
-        group.classList.remove('is-invalid');
-        if (feedback) feedback.textContent = '';
-      }
-    }
-
-    async function validateGrNumber(checkRemote = true) {
-      const grInput = document.getElementById('grNumber');
-      const gr = grInput ? grInput.value.trim() : '';
-      if (!gr) {
-        setGrFeedback('કૃપા કરીને વિદ્યાર્થીનો જી.આર. નંબર દાખલ કરો (GR Number is required).');
-        return false;
-      }
-      if (checkRemote && gr !== state.editOriginalGr && window.GRAuth?.getSession()) {
-        try {
-          const res = await window.GRAuth.authFetch(`/api/students/check/${encodeURIComponent(gr)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.exists) {
-              setGrFeedback(
-                `GR Number ${gr} already exists for student ${data.studentName}. Please enter a different GR Number.`
-              );
-              return false;
-            }
-          }
-        } catch (err) {
-          console.warn('GR check skipped (offline?):', err);
-        }
-      }
-      setGrFeedback('');
-      return true;
-    }
-
     const grInputEl = document.getElementById('grNumber');
     if (grInputEl) {
       grInputEl.addEventListener('blur', () => {
-        if (grInputEl.value.trim()) validateGrNumber(true);
+        if (grInputEl.value.trim()) validateGrNumber(Boolean(window.GRAuth?.getSession()));
       });
       grInputEl.addEventListener('input', () => {
         if (grInputEl.closest('.field-group')?.classList.contains('is-invalid')) {
